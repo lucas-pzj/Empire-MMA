@@ -13,4 +13,4 @@ Les musiques d'entrée, la foule et les coups sont fabriqués par le jeu. Aucun 
 
 Jouer : ouvre `index.html` (ou la page GitHub Pages). Sauvegarde automatique dans le navigateur, 3 emplacements + code de sauvegarde.
 
-C'est une fiction : les combattants, les ligues, les clubs et les médias sont inventés.
+C'est une fiction : les combattants, les patrons, les clubs et les médias sont inventés. Jeu de fan, sans lien avec les ligues citées.
