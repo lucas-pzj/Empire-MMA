@@ -94,8 +94,10 @@ const GLS = {
 // la même tête que dans Fast-Food et Clandestin : ovale à plat, yeux ronds, petite bouche. (60, 62) = le milieu du visage
 const BGS = ['#ffd58a', '#a9d8ff', '#ffc2b5', '#c9e8b4', '#d9c8ff', '#ffe08a', '#b6ece0', '#ffcfe3'];
 const pbg = p => BGS[hsh(String(p.id || p.b || 'x')) % BGS.length];
+// quelqu'un qu'on n'a jamais dessiné reçoit sa tête ici, une fois pour toutes
+const dress = p => { if (p && !p.lk && p.st && p.id) lkOf(p); };
 function bust(p, o) {
-  o = o || {}; const L = p.lk || {}, sk = SKN[L.sk || 0], H1 = HRC[L.hc] || HRC.noir, hc = H1[0], md = o.mood != null ? o.mood : p.mood == null ? 62 : p.mood, f = p.g === 'f', old = (p.age || 25) > 46, bot = L.mk === 'robot';
+  dress(p); o = o || {}; const L = p.lk || {}, sk = SKN[L.sk || 0], H1 = HRC[L.hc] || HRC.noir, hc = H1[0], md = o.mood != null ? o.mood : p.mood == null ? 62 : p.mood, f = p.g === 'f', old = (p.age || 25) > 46, bot = L.mk === 'robot';
   const hair = bot ? ['', ''] : (HAIR[L.hr] || HAIR.ras)(hc, hc), hat = L.hat && HATS[L.hat] ? HATS[L.hat](L.hatc || '#1b1f45') : '', cov = ['cap', 'capb', 'bonnet', 'bob', 'toque', 'capuche'].includes(L.hat);
   let s = (cov && ['afro', 'chignon', 'macarons', 'crete'].includes(L.hr)) ? '' : hair[0];
   s += `<g transform="translate(18 1.9) scale(.7 .85)">${wear(L.top || 'tee', L.tc || '#2a3bd8', sk, o.fig)}</g><rect x="51" y="78" width="18" height="19" rx="7" fill="${bot ? '#c3ccd9' : sk[0]}"/><path d="M51 90q9 6 18 0v3.500q-9 6-18 0z" fill="rgba(0,0,0,.12)"/><g transform="translate(18 1.9) scale(.7 .85)">${CHN[L.ch] || ''}</g>`;
@@ -125,11 +127,11 @@ function bust(p, o) {
 }
 // vignette carrée (tête) et grand portrait
 function face(p, sz, o) {
-  o = o || {}; const bg = o.bg || pbg(p), two = q => Object.assign({}, q, {lk: Object.assign({}, q.lk, q.lk2 || {})}), m = (o.mood != null ? o.mood : p.mood == null ? 60 : p.mood) - 24;
+  dress(p); o = o || {}; const bg = o.bg || pbg(p), two = q => Object.assign({}, q, {lk: Object.assign({}, q.lk, q.lk2 || {})}), m = (o.mood != null ? o.mood : p.mood == null ? 60 : p.mood) - 24;
   return `<svg class="face" width="${sz}" height="${sz}" viewBox="8 12 104 104" aria-hidden="true"><rect x="8" y="12" width="104" height="104" rx="30" fill="${bg}"/>${p.duo ? `<clipPath id="fd${++UIDN}"><rect x="8" y="12" width="104" height="104" rx="30"/></clipPath><g clip-path="url(#fd${UIDN})"><g transform="translate(39 26) scale(.74)">${bust(two(p), Object.assign({}, o, {mood: m}))}</g><g transform="translate(-6 26) scale(.74)">${bust(p, o)}</g></g>` : bust(p, o)}</svg>`;
 }
 function portrait(p, o) {
-  o = o || {}; const bg = o.bg || pbg(p), d = p.duo, k = 1.1, y = -1;
+  dress(p); o = o || {}; const bg = o.bg || pbg(p), d = p.duo, k = 1.1, y = -1;
   return `<svg class="ptr" viewBox="0 0 ${d ? 190 : 150} 134" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="-300" y="-200" width="800" height="400" fill="${bg}"/><circle cx="${d ? 95 : 75}" cy="72" r="62" fill="#fff" opacity=".3"/>${d ? `<g transform="translate(66 ${y}) scale(${k})">${bust(Object.assign({}, p, {lk: Object.assign({}, p.lk, p.lk2 || {})}), {mood: (p.mood || 60) - 24})}</g>` : ''}<g transform="translate(${d ? -8 : 9} ${y}) scale(${k})">${bust(p, o)}</g></svg>`;
 }
 // têtes au choix pour le joueur

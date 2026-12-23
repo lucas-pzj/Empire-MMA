@@ -80,12 +80,12 @@ const NICK_F = ['La Tronçonneuse', 'Sans Préavis', 'La Comète', 'Double Dose'
 
 // ---------- Les salles d'entraînement ----------
 const GYM = [
-  {n: 'La Poissonnerie', p: 0, r: 450, cap: 3, adh: 40, tr: 0, d: 'Du carrelage, des crochets, une balance à thon. Ça sent encore le merlu les jours d’orage.'},
-  {n: 'Le hangar', p: 14000, r: 1100, cap: 5, adh: 100, tr: 1, d: 'Tôle ondulée, rideau de fer coincé, zéro voisin. Le paradis.'},
-  {n: 'La vraie salle', p: 85000, r: 3200, cap: 8, adh: 260, tr: 2, d: 'Une cage à toi, des miroirs, et des gens qui paient pour souffrir.'},
-  {n: 'Le complexe', p: 420000, r: 9500, cap: 12, adh: 700, tr: 3, d: 'Deux étages, un sauna, un écran qui juge ton sommeil.'},
-  {n: 'Le centre de performance', p: 2600000, r: 38000, cap: 18, adh: 1700, tr: 4, d: 'Une cabine à moins cent dix, trois kinés, une plante heureuse.'},
-  {n: 'Le Colisée', p: 19000000, r: 160000, cap: 28, adh: 4500, tr: 5, d: 'Ta salle, ta cage, tes gradins. On vient de loin juste pour voir l’échauffement.'}
+  {n: 'La Poissonnerie', p: 0, r: 450, cap: 3, adh: 45, tr: 0, d: 'Du carrelage, des crochets, une balance à thon. Ça sent encore le merlu les jours d’orage.'},
+  {n: 'Le hangar', p: 12000, r: 1100, cap: 5, adh: 130, tr: 1, d: 'Tôle ondulée, rideau de fer coincé, zéro voisin. Le paradis.'},
+  {n: 'La vraie salle', p: 62000, r: 3200, cap: 8, adh: 340, tr: 2, d: 'Une cage à toi, des miroirs, et des gens qui paient pour souffrir.'},
+  {n: 'Le complexe', p: 290000, r: 9500, cap: 12, adh: 900, tr: 3, d: 'Deux étages, un sauna, un écran qui juge ton sommeil.'},
+  {n: 'Le centre de performance', p: 1700000, r: 34000, cap: 18, adh: 2200, tr: 4, d: 'Une cabine à moins cent dix, trois kinés, une plante heureuse.'},
+  {n: 'Le Colisée', p: 12000000, r: 140000, cap: 28, adh: 6000, tr: 5, d: 'Ta salle, ta cage, tes gradins. On vient de loin juste pour voir l’échauffement.'}
 ];
 const COTIS = 46;
 // ---------- Les gens que tu embauches ----------

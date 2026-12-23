@@ -86,7 +86,8 @@ function touch(p, o, mem, v) {
   if (mem && !p.self) recall(p, mem, v || 0);
   return c.length ? ' (' + (p.self ? 'Toi' : esc(nm(p)).replace(/ /g, '\u00a0')) + ' : ' + c.map(x => x.replace(/ /g, '\u00a0')).join(', ') + ')' : '';
 }
-function recall(p, x, v) { if (!p.mem) p.mem = []; if (p.tr === 'jaloux' && v < 0) v *= 1.4; p.mem.unshift({t: S.t, x, v: Math.round(v)}); if (p.mem.length > 9) { let i = p.mem.length - 1, w = i; for (; i > 0; i--) if (Math.abs(p.mem[i].v) < Math.abs(p.mem[w].v)) w = i; p.mem.splice(w, 1); } }
+// un souvenir qui revient ne s'empile pas : il se rafraîchit, un peu plus fort
+function recall(p, x, v) { if (!p.mem) p.mem = []; if (p.tr === 'jaloux' && v < 0) v *= 1.4; const o = p.mem.findIndex(m => m.x === x); if (o >= 0) { const m = p.mem.splice(o, 1)[0]; m.v = Math.round(clamp(m.v * Math.max(0.25, 1 - (S.t - m.t) / 40) * 0.6 + v, -45, 45)); m.t = S.t; m.n = (m.n || 1) + 1; p.mem.unshift(m); return; } p.mem.unshift({t: S.t, x, v: Math.round(v)}); if (p.mem.length > 9) { let i = p.mem.length - 1, w = i; for (; i > 0; i--) if (Math.abs(p.mem[i].v) < Math.abs(p.mem[w].v)) w = i; p.mem.splice(w, 1); } }
 const memSum = p => sum(p.mem || [], m => m.v * Math.max(0.25, 1 - (S.t - m.t) / 40));
 
 // ---------- Nouvelle partie ----------
