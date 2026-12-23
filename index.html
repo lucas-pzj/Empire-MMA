@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Empire MMA</title>
+<meta name="claude:search" content="Jeu de gestion et de simulation de vie sur le MMA : partir d'une ancienne poissonnerie transformée en club, et finir au milieu d'un stade. Quatre départs (combattant, organisateur de galas, patron de salle, manager), combats au tour par tour animés, conférences de presse, pesées, négociations et galas à vivre en direct, une bande qui se souvient de tout, des réseaux et des trahisons. Cinquième jeu de la série Empire, relié aux parties d'Empire Bancaire, Fast-Food, Clandestin et Platine.">
+<meta name="description" content="Pars d'une ancienne poissonnerie transformée en club de MMA, et finis au milieu d'un stade.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c4500a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Empire MMA">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Barlow:wght@400;500;600;700&family=Unbounded:wght@900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#faf0e7,#1c1210);--card:light-dark(#ffffff,#2b1c17);--card2:light-dark(#fdf6f0,#38261f);--line:light-dark(#ecd8c9,#5a4133);
+--ink:light-dark(#2a1810,#fff0e6);--mut:light-dark(#7a5e50,#d9bcab);--hd:light-dark(#b04506,#ffae7a);
+--pl:#c4500a;--pl2:#8c3605;--or:#0f7f86;--or2:#0a555b;--ok:light-dark(#17794a,#63d597);--bad:light-dark(#c42a38,#ff8d86);--empty:light-dark(#dcc6b7,#6b5145);--rec:#e2323f;--rec2:#e2323f;--led:light-dark(#0b666c,#7fe3e0);--b1:#c4500a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+html{background-color:var(--card)}html.app{background-color:#c4500a}
+@media (display-mode:standalone){html{background-color:#c4500a}}
+html.app.strip,html.strip{background-color:var(--card)}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.scroller{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:none}
+body{color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+h1,h2,h3{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.boot{margin:auto;color:var(--mut);font:italic 800 26px 'Barlow Condensed',sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sbar" aria-hidden="true"></div>
+<script>
+/* Appli écran d'accueil iPhone : repère si iOS laisse une bande vide sous la page, pour caler la barre du bas */
+(function () {
+  var H = document.documentElement;
+  function envTop() { var d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;left:0;width:1px;visibility:hidden;pointer-events:none;height:env(safe-area-inset-top,0px)'; document.body.appendChild(d); var h = d.getBoundingClientRect().height; d.remove(); return h; }
+  function fit() {
+    var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; H.classList.toggle('app', !!app); var strip = false;
+    if (app) { var full = innerHeight >= innerWidth ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height); strip = envTop() > 20 && full - innerHeight > 20; }
+    H.classList.toggle('strip', strip);
+  }
+  try { fit(); } catch (e) {}
+  addEventListener('resize', fit); addEventListener('orientationchange', function () { setTimeout(fit, 350); });
+  if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+  setTimeout(fit, 400); setTimeout(fit, 1500);
+})();
+</script>
+<link rel="stylesheet" href="css/style.css?v=1">
+<div id="metaux"></div>
+<div id="app"><div class="boot">On serre les bandes…</div></div>
+<div id="modal" hidden></div>
+<div id="game" hidden></div>
+<div id="toast" aria-live="polite"></div>
+<script src="js/data.js?v=1"></script>
+<script src="js/core.js?v=1"></script>
+<script src="js/art.js?v=1"></script>
+<script src="js/body.js?v=1"></script>
+<script src="js/scene.js?v=1"></script>
+<script src="js/music.js?v=1"></script>
+<script src="js/fight.js?v=1"></script>
+<script src="js/people.js?v=1"></script>
+<script src="js/sim.js?v=1"></script>
+<script src="js/fightui.js?v=1"></script>
+<script src="js/career.js?v=1"></script>
+<script src="js/conf.js?v=1"></script>
+<script src="js/nego.js?v=1"></script>
+<script src="js/gala.js?v=1"></script>
+<script src="js/magouille.js?v=1"></script>
+<script src="js/drame.js?v=1"></script>
+<script src="js/social.js?v=1"></script>
+<script src="js/vie.js?v=1"></script>
+<script src="js/events.js?v=1"></script>
+<script src="js/links.js?v=1"></script>
+<script src="js/actions.js?v=1"></script>
+<script src="js/ui.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
+</body>
+</html>
