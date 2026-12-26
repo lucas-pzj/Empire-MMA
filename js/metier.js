@@ -9,7 +9,7 @@ function jobFix(o) {
   if (!o.job) { o.job = o.start === 'f' ? (o.f && !o.f.ret ? 'f' : o.org ? 'o' : o.gym ? 'g' : 'm') : o.start; }
   const V = o.vault = o.vault || {}; if (o.job !== 'g' && o.gym) { V.gym = o.gym; o.gym = null; if (o.job === 'f') o.home = 'club'; } if (o.job !== 'o' && o.org) { V.org = o.org; o.org = null; o.gala = null; }
   if (o.job !== 'f' && o.f && !o.f.ret) { o.f.ret = 1; o.f.rt = o.t; o.sched = o.sched.filter(x => x.p !== 'moi'); o.off = o.off.filter(x => x.p !== 'moi'); } if (o.job === 'f' || o.job === 'o') { const N = o.crew.filter(p => !p.mate).map(p => p.id); toMates(o); o.off = o.off.filter(x => !N.includes(x.p)); }
-  if (o.org) orgFix(o.org, o);
+  if (o.gym) salFix(o.gym); if (o.org) orgFix(o.org, o);
 }
 function setJob(k) {
   const V = S.vault = S.vault || {}; if (S.gym) V.gym = S.gym; if (S.org) V.org = S.org; S.gym = S.org = S.gala = null; S.job = k; S.staff = k === 'g' ? S.staff : {}; S.av = null; S.tab = 'home';

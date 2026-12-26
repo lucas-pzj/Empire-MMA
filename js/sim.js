@@ -57,7 +57,7 @@ function rent() { return S.gym ? Math.round(GYM[S.gym.lv].r * CITIES[S.city].r) 
 const HOUSE = [{n: 'Ta chambre d’enfant', p: 0, r: 0, h: 0, d: 'Un poster décollé, un radiateur tiède, ta mère qui entre sans frapper.'}, {n: 'Un studio', p: 900, r: 460, h: 3, d: 'Dix-huit mètres carrés. Le lit est aussi la table.'}, {n: 'Un vrai appartement', p: 5200, r: 980, h: 6, d: 'Une porte entre la cuisine et le salon. Le luxe.'}, {n: 'Une maison avec jardin', p: 260000, r: 700, h: 10, d: 'Un barbecue, une haie, un voisin qui taille la sienne.'}, {n: 'Une villa', p: 1900000, r: 5200, h: 15, d: 'Une piscine que personne n’ose utiliser en premier.'}];
 const CARSN = [{n: 'Le bus', p: 0, d: 'Ligne 12. Le chauffeur te demande tes résultats.'}, {n: 'Une citadine fatiguée', p: 2400, d: 'Trois portes, dont deux qui ouvrent.'}, {n: 'Un break sportif', p: 21000, d: 'Il y a de la place pour quatre sacs et un rêve.'}, {n: 'Un gros 4×4', p: 88000, d: 'Ne quitte jamais la ville. Impressionne le parking.'}, {n: 'Une allemande noire', p: 210000, d: 'Tu l’entends arriver. Tes voisins aussi, à 5 h.'}, {n: 'Une italienne jaune', p: 640000, d: 'Deux places, zéro coffre, beaucoup de regards.'}];
 const lifeCost = () => 260 + HOUSE[S.house].r + S.kids.length * 180 + (S.love && S.love.ma ? 120 : 0) + Math.round(S.hype * 6);
-const gymIn = () => S.gym ? Math.round(S.gym.adh * COTIS) : 0;
+const gymIn = () => S.gym ? Math.round(S.gym.adh * (S.gym.px || COTIS)) : 0;
 const netWorth = () => S.cash + (S.gym ? GYM[S.gym.lv].p * 0.7 : 0) + (S.org ? [0, 8000, 90000, 900000, 9000000, 70000000][S.org.lv] : 0) + HOUSE[S.house].p * 0.9 - (S.debt ? S.debt.a : 0);
 function nextMonth() {
   if (!S || Q.length || S.over) return null; S.sched = S.sched.filter(x => AP(x.p) && AP(x.foe)); const mineF = S.sched.find(x => x.t <= S.t && x.p === 'moi'); if (mineF && S.f && S.f.off > 0) { pushModal(medOut(mineF)); return null; } if (mineF) { pushModal(mustFight(mineF)); return null; } if (S.gala && S.gala.t <= S.t) { pushModal(mustGala()); return null; }
@@ -89,7 +89,7 @@ function crewMonth(R) {
   for (const p of S.crew.slice()) {
     if (p.off > 0) { p.off--; p.fat = clamp(p.fat - 24); if (!p.off) { note(nm(p) + ' est de retour.'); p.offx = null; } } else {
       const g = growK(p) * (1 + gymTr() * 0.3), ord = p.ord && p.ord !== 'auto' && p.ord !== 'repos' ? [p.ord, p.ord, TRN[p.ord].s2] : p.ord === 'repos' ? [] : [pick(TRK), pick(TRK), pick(Object.keys(STY[p.sty].b).filter(k => TRN[k] && STY[p.sty].b[k] > 0).concat(['car']))];
-      for (const k of ord) gain(p, k, g * 0.62 * (1 + (['box', 'kick'].includes(k) ? staffLv('frap') : ['lut', 'sol'].includes(k) ? staffLv('lutt') : staffLv('prep')) * 0.09)); p.fat = clamp(p.fat + (p.ord === 'repos' ? -34 : p.tr === 'bosseur' ? 1 : -7) - staffLv('kine') * 2.5); if (p.ord === 'repos') p.mood = clamp(p.mood + 4);
+      for (const k of ord) gain(p, k, g * 0.62 * (1 + (['box', 'kick'].includes(k) ? staffLv('frap') : ['lut', 'sol'].includes(k) ? staffLv('lutt') : staffLv('prep')) * 0.09) * (1 + eqSt(k) * 0.04) * prosK()); p.fat = clamp(p.fat + (p.ord === 'repos' ? -34 : p.tr === 'bosseur' ? 1 : -7) - staffLv('kine') * 2.5 - eqRe() * 1.8); if (p.ord === 'repos') p.mood = clamp(p.mood + 4);
       if (!busyP(p) && chance((p.tr === 'verre' ? 0.045 : 0.018) + Math.max(0, p.fat - 60) / 700)) { hurtP(p, 1); R.news.push(nm(p) + ' s’est blessé' + (p.g === 'f' ? 'e' : '') + ' à l’entraînement : ' + p.offx + '.'); }
     }
     p.forme = clamp(p.forme + (50 - p.forme) * 0.3); p.hy = clamp((p.hy || 0) * 0.84); p.mood = clamp(p.mood + (57 - p.mood) * 0.13 + rnd(-3, 3)); p.rel = clamp(p.rel + (52 + memSum(p) * 0.4 - p.rel) * 0.045 + ({parano: -0.6, fidele: 0.7}[p.tr] || 0)); p.fans = Math.max(20, Math.round(p.fans * (1 + (p.hy - 14) / 2600)));
@@ -106,9 +106,7 @@ function selfMonth(R) {
   const p = S.f; if (!p) return; if (p.ret) return; if (p.off > 0) { p.off--; p.fat = clamp(p.fat - 26); if (!p.off) { note('Le médecin a signé : tu peux reprendre.'); p.offx = null; } } p.fat = clamp(p.fat - 15 - staffLv('kine') * 2.5); p.forme = clamp(p.forme + (50 - p.forme) * 0.3); p.hy = clamp((p.hy || 0) * 0.84); p.mood = S.happy; p.fans = S.fans; if (p.age > 33 && chance(0.12)) for (const k of ['car', 'kick']) p.st[k] = clamp(p.st[k] - 1, 10);
 }
 // ---------- Ta salle ----------
-function gymMonth(R) {
-  if (!S.gym) return; const g = S.gym, G = GYM[g.lv], tgt = G.adh * clamp(0.3 + S.hype / 160 + S.resp / 260 + (S.flags.paul ? 0.06 : 0) + S.belts.length * 0.05 + (S.links.ff ? 0.05 : 0), 0.2, 1) * CITIES[S.city].sc; g.adh = Math.max(4, Math.round(g.adh + (tgt - g.adh) * 0.2 + rnd(-2, 3) * (1 + g.lv))); g.adh = Math.min(g.adh, G.adh);
-}
+function gymMonth(R) { salleMonth(R); if (S.gym) salTop(); }
 // ---------- Ta ligue ----------
 function orgMonth(R) { const o = S.org; if (!o) return; o.pr = clamp(o.pr - (S.t - (o.last || 0) > 3 ? 1.4 : 0.25)); if (o.tv) { earn(o.tv.m, 'tv'); if (--o.tv.left <= 0) { R.news.push('Le contrat télé avec ' + o.tv.n + ' est terminé.'); o.tv = null; } } const lv = ORGL.reduce((m, x, i) => o.pr >= x.pr ? i : m, 0); if (lv > o.lv) { o.lv = lv; note(o.n + ' : ' + ORGL[lv].n.toLowerCase() + ' !'); logm(o.n + ' passe au niveau « ' + ORGL[lv].n.toLowerCase() + ' ».'); if (lv === 5) { ach('top'); } } else if (lv < o.lv && o.pr < ORGL[o.lv].pr - 6) o.lv--; }
 const mkOrg = (n, c) => ({n: n || 'Coq Fighting', c: c || '#c4500a', lv: 0, pr: 3, tv: null, bel: {}, ros: [], hist: [], last: -1, since: S.t});
