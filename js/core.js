@@ -116,7 +116,7 @@ function ensure(o) {
   const d = {sk: {tchatche: 18, oeil: 18, coaching: 14, reseau: 8}, staff: {}, links: {}, deal: {}, riv: {}, bos: {}, foes: {}, wld: {}, goal: {}, sms: [], feed: [], log: [], ach: {}, flags: {}, seen: {}, stat: {}, mon: {}, used: {}, hist: {cash: [], fans: []}, pros: [], out: [], off: [], sched: [], belts: [], lost: [], spons: [], kids: []};
   for (const k in d) { if (o[k] == null) o[k] = d[k]; else if (typeof d[k] === 'object' && !Array.isArray(d[k])) o[k] = Object.assign({}, d[k], o[k]); }
   for (const k of RGK) if (!o.riv[k]) o.riv[k] = {rel: 46, pow: RG[k].pow, beef: 0}; for (const k of LK) if (o.bos[k] == null) o.bos[k] = 50; if (o.wk == null) o.wk = 4; if (o.louche == null) o.louche = 0; if (!o.gid) o.gid = 'p' + hsh(o.name + o.sur + o.start);
-  splitOld(o); o.off = o.off.filter(q => offOk(q, q.p === 'moi' ? o.f : o.crew.find(p => p.id === q.p))); return o;
+  splitOld(o.f); for (const p of o.crew) splitOld(p); o.off = o.off.filter(q => offOk(q, q.p === 'moi' ? o.f : o.crew.find(p => p.id === q.p))); return o;
 }
 
 // ---------- Sauvegardes (navigateur + compte) ----------

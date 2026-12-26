@@ -17,7 +17,7 @@ const rkTx = r => r == null ? 'non classé' : r === 0 ? 'champion' : 'n° ' + r,
 function worldMonth(R) {
   for (const l in S.wld) for (const c in S.wld[l]) { const A = S.wld[l][c]; if (!chance(0.55)) continue; const i = ri(0, Math.max(0, A.length - 2)), a = A[i], b = A[i + 1]; if (!a || !b || S.sched.some(x => x.foe === a.id || x.foe === b.id)) continue; const up = chance(clamp(0.5 + (rate(b) - rate(a)) / 60, 0.12, 0.88)); if (up) { A[i] = b; A[i + 1] = a; b.w++; a.l++; b.str = Math.max(1, (b.str || 0) + 1); a.str = -1; if (i === 0 && LG[l] && LG[l].lv > 2 && chance(0.4)) R.news.push(nm(b) + ' prend la ceinture des ' + clsL(c) + ' ' + lgIn(l) + '.'); } else { a.w++; b.l++; a.str = Math.max(1, (a.str || 0) + 1); b.str = -1; } }
   const pris = new Set(S.sched.concat(S.off).map(x => x.foe)); if (S.t % 12 === 0) for (const l in S.wld) for (const c in S.wld[l]) S.wld[l][c].forEach((p, i, A) => { p.age++; if (p.age > 37 && !pris.has(p.id) && chance(0.4)) { const L = lgO(l); const q = mkFighter({cls: c, q: L.q[0] + (L.q[1] - L.q[0]) * rnd(0.1, 0.5), age: ri(21, 26)}); q.lg = l; A.splice(i, 1); A.push(q); } else for (const k of ['car', 'men']) if (p.age > 33) p.st[k] = clamp(p.st[k] - 2, 10); });
-  const keep = new Set(S.sched.map(x => x.foe).concat(S.off.map(x => x.foe), S.nem ? [S.nem.id] : [], Object.keys(S.duel || {}).filter(k => S.t - S.duel[k].t < 14))); for (const k in S.foes) if (!keep.has(k) && !(S.gala && S.gala.card.some(x => x.a.id === k || x.b.id === k))) delete S.foes[k];
+  const keep = new Set(S.sched.map(x => x.foe).concat(S.off.map(x => x.foe), S.nem ? [S.nem.id] : [], S.rvl ? [S.rvl.id] : [], Object.keys(S.duel || {}).filter(k => S.t - S.duel[k].t < 14))); for (const k in S.foes) if (!keep.has(k) && !(S.gala && S.gala.card.some(x => x.a.id === k || x.b.id === k))) delete S.foes[k];
 }
 
 // ---------- Les propositions de combat ----------
@@ -43,7 +43,7 @@ function offersMonth(init) {
     if (!managed(p) || p.off > 0 || busyP(p) || S.off.filter(o => o.p === p.id).length > 2) continue; const r = rate(p), n = nFights(p), ex = p.con2;
     if (p.lg) { const L = lgO(p.lg); if (p.lg === 'moi') continue; if (S.t - (p.lf || 0) >= 1 && chance(0.6 + mm * 0.05)) { let foe = foeFor(p, p.lg), t = 0; if (foe && p.rk != null && (p.rk === 0 || (p.rk <= 3 && (p.str || 0) >= 2 && chance(0.6)))) { t = 1; if (p.rk !== 0) foe = roster(p.lg, p.cls)[0]; } if (foe && foe.id !== p.id && !S.sched.some(x => x.foe === foe.id)) S.off.unshift(mkOffer(p, p.lg, foe, {title: t})); } if (p.lc && p.lc.left <= 0 && p.rk !== 0 && !busyP(p)) S.off = S.off.filter(o => o.p !== p.id || o.k === 'con'); }
     else {
-      if (isAm(p)) proCall(p); const amat = p.self ? isAm(p) : n < 2 || r < 29, k = init ? 1 : 0.72 + mm * 0.05 + S.sk.reseau / 500; if (chance(k)) S.off.unshift(mkOffer(p, amat ? 'quart' : 'region', foeFor(p, amat ? 'quart' : 'region'), init ? {in: 1} : {})); if (!isAm(p) && (n >= 2 || p.pro) && chance(0.32 + S.sk.reseau / 300)) S.off.unshift(mkOffer(p, 'region', foeFor(p, 'region')));
+      if (isAm(p)) proCall(p); const amat = isAm(p), k = init ? 1 : 0.72 + mm * 0.05 + S.sk.reseau / 500; if (chance(k)) S.off.unshift(mkOffer(p, amat ? 'quart' : 'region', foeFor(p, amat ? 'quart' : 'region'), init ? {in: 1} : {})); if (!isAm(p) && (n >= 2 || p.pro) && chance(0.32 + S.sk.reseau / 300)) S.off.unshift(mkOffer(p, 'region', foeFor(p, 'region')));
       if (!isAm(p) && p.w >= 3 && p.w > p.l) { const C = LK.filter(l => LG[l].lv > 1 && !lgNeed(p, l) && r >= LG[l].q[0] - 4 - (S.bos[l] - 50) / 25 && r < LG[l].q[1] + 8 && !S.off.some(o => o.k === 'con' && o.p === p.id && o.lg === l)); if (C.length && chance(0.3 + mm * 0.05 + (p.str > 2 ? 0.16 : 0) + S.hype / 300)) { const l = C.sort((a, b) => LG[b].lv - LG[a].lv + rnd(-0.8, 0.8))[0]; S.off.unshift({id: uid(), k: 'con', p: p.id, lg: l, exp: S.t + 2}); } }
     }
   }
@@ -68,7 +68,7 @@ function nextMonth() {
   // l'argent
   if (gymIn()) earn(gymIn(), 'adh'); if (rent()) spend(rent(), 'loyer'); if (staffPay()) spend(staffPay(), 'equipe'); spend(lifeCost(), 'vie'); for (const s of S.spons.slice()) { earn(s.m, 'spons'); if (--s.left <= 0) { S.spons = S.spons.filter(q => q !== s); R.news.push('Fin de contrat avec ' + s.n + '.'); } } dealsMonth(R);
   if (S.debt) { const d = S.debt, it = d.a * d.r / 12, pp = Math.min(d.a + it, d.pay); spend(pp, 'pret'); d.a = Math.max(0, d.a + it - pp); if (d.a < 1) { S.debt = null; note('Prêt remboursé jusqu’au dernier centime.'); } }
-  selfMonth(R); lifeMonth(R); dramaMonth(R);
+  selfMonth(R); lifeMonth(R); dramaMonth(R); careerMonth();
   S.hype = clamp(S.hype * (0.9 + staffLv('cm') * 0.008)); S.resp = clamp(S.resp + (22 - S.resp) * 0.016); S.stress = clamp(S.stress + (13 + S.hype * 0.14 + (S.gym ? 2 + S.gym.lv * 3.5 : 0) + (S.org ? 3 + S.org.lv * 4.5 : 0) + (S.cash < 0 ? 26 : S.cash < 300 ? 8 : 0) + S.crew.length * 0.7 + S.kids.length * 2 - S.stress) * 0.2); S.happy = clamp(S.happy + (54 + HOUSE[S.house].h * 0.6 - S.happy) * 0.1 - Math.max(0, S.stress - 70) * 0.12); S.health = clamp(S.health + (S.stress > 78 ? -3 : 1)); S.louche = clamp(S.louche - 1.3 - staffLv('jur') * 0.35);
   fansUp(S.fans * (S.used.post ? 0.004 : -0.012) + S.hype * 1.1);
   if (S.cash >= 1e6) ach('million'); S.neg = S.cash < 0 ? (S.neg || 0) + 1 : 0;
@@ -97,7 +97,7 @@ function crewMonth(R) {
     const idle = S.t - Math.max(p.lf || 0, p.t0); if (managed(p) && !p.mate && !(p.off > 0) && idle === (p.tr === 'ambi' ? 4 : 6)) touch(p, {rel: -8, mood: -9}, idle + ' mois sans un seul combat', -10);
     if (p.prom && S.t >= p.prom.by) { touch(p, {rel: -24, mood: -20}, 'T’avais promis ' + p.prom.x + '. T’as pas tenu', -26); R.news.push(nm(p) + ' n’a pas oublié ta promesse. Toi, si.'); p.prom = null; }
     // au club de Josy, c'est elle qui trouve les combats
-    if (p.mate && !busyP(p) && !(p.off > 0) && S.t - (p.lf || 0) >= 2 && chance(0.34)) { const am = nFights(p) < 3 || rate(p) < 30, l = p.lg || (am ? 'quart' : 'region'), foe = foeFor(p, l); if (foe) { const o = mkOffer(p, l, foe, {in: 1}); S.sched.push({id: o.id, p: p.id, foe: foe.id, lg: l, cls: p.cls, t: S.t + 1, b: o.b, wb: o.wb, rds: 3, title: 0, kind: o.kind, mate: 1}); } }
+    if (p.mate && !busyP(p) && !(p.off > 0) && S.t - (p.lf || 0) >= 2 && chance(0.34)) { const am = isAm(p), l = p.lg || (am ? 'quart' : 'region'), foe = foeFor(p, l); if (foe) { const o = mkOffer(p, l, foe, {in: 1}); S.sched.push({id: o.id, p: p.id, foe: foe.id, lg: l, cls: p.cls, t: S.t + 1, b: o.b, wb: o.wb, rds: 3, title: 0, kind: o.kind, mate: 1}); } }
   }
 }
 const INJ = [['une côte fêlée', 1], ['l’arcade recousue', 1], ['la main gonflée', 1], ['le nez de travers', 1], ['la main cassée', 2], ['une épaule qui grince', 2], ['le genou en vrac', 3], ['la mâchoire cassée', 3], ['les ligaments du genou', 5]];

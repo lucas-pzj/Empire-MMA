@@ -58,8 +58,9 @@ const POSN = ['dans sa garde', 'en demi-garde', 'en contrôle latéral', 'en pos
 function fighterS(p, o) {
   o = o || {}; const s = Object.assign({}, p.st), fo = o.forme == null ? 0 : o.forme;   // forme de -12 à +12 : le camp, la pesée, le mental
   for (const k in s) s[k] = clamp(s[k] + fo * (k === 'car' ? 1.2 : k === 'men' ? 0.5 : 0.6), 5, 99); const dr = o.dope || 0; if (dr) { s.pui = clamp(s.pui + 9 * dr); s.car = clamp(s.car + 11 * dr); }
-  const mx = clamp(100 + (o.so || 0), 55, 108);
-  return {p, st: s, so: mx, smx: mx, gd: 70, tete: 0, corps: 0, jambes: 0, stun: 0, cut: 0, nez: 0, o1: 0, o2: 0, exp: 0, set: 0, sig: 1, rp: 0, pts: [], hist: [], sc: {tch: 0, ten: 0, ame: 0, amt: 0, ctl: 0, kd: 0, sub: 0}, plan: null, fm: o.men || 0, hd: o.hd || 0, thr: o.thr || 0, vul: o.vul || null};
+  const tk = tkFx(p); for (const T of [tk.st, o.pl || {}]) for (const k in T) s[k] = clamp(s[k] + T[k], 5, 99);
+  const mx = clamp(100 + (o.so || 0) + tk.so, 55, 116);
+  return {p, st: s, mv: tk.mv, so: mx, smx: mx, gd: 70, tete: 0, corps: 0, jambes: 0, stun: 0, cut: 0, nez: 0, o1: 0, o2: 0, exp: 0, set: 0, sig: 1, rp: 0, pts: [], hist: [], sc: {tch: 0, ten: 0, ame: 0, amt: 0, ctl: 0, kd: 0, sub: 0}, plan: null, fm: o.men || 0, hd: o.hd || 0, thr: o.thr || 0, vul: o.vul || null};
 }
 function newFight(a, b, o) {
   o = o || {}; const F = {a: a.tete != null ? a : fighterS(a), b: b.tete != null ? b : fighterS(b), rds: o.rds || 3, per: o.soft ? 4 : 6, soft: o.soft ? 1 : 0, len: o.soft ? 180 : 300, r: 1, ex: 0, pos: 'deb', top: null, gp: 0, still: 0, sub: null, over: null, log: [], kg: o.kg || 70, jud: o.jud || 0, foule: o.foule == null ? 50 : o.foule, amb: 0, max: 0, nocage: o.nocage || 0, norule: o.norule || 0};
@@ -73,13 +74,13 @@ function soAdd(f, v) { f.so = clamp(f.so + v, 0, Math.max(20, f.smx - f.corps * 
 
 // ---------- Un coup porté ----------
 function hitIt(F, i, M, o) {
-  o = o || {}; const a = F.s[i], b = F.s[1 - i], z = M.z, big = M.t === 'g'; let acc = M.acc + (a.st[M.s] - defS(b, M)) / 165 + (o.acc || 0);
+  o = o || {}; const a = F.s[i], b = F.s[1 - i], z = M.z, big = M.t === 'g'; let acc = M.acc + (a.st[M.s] - defS(b, M)) / 165 + (o.acc || 0) + (a.mv && a.mv[M.k] ? a.mv[M.k].acc : 0);
   acc *= tired(a) * (o.am || 1); if (a.stun) acc -= 0.14; if (b.stun) acc += 0.2; if (b.exp) acc += 0.1; if (a.set && M.f !== 'top') acc += 0.08; if (M.s === 'kick') acc -= a.jambes / 420; acc += b.jambes / 520;
   a.sc.ten++; const lo = a.hist.slice(-6, -1).filter(x => x === M.k).length; acc -= lo * 0.055;   // toujours le même coup : l'autre le voit venir
   // une jambe qui revient trop souvent finit sur un tibia
   if (M.k === 'low' && lo > 1 && !b.stun && !o.by && chance(clamp(0.1 + (lo - 1) * 0.13 + (b.st.kick - 50) / 400 + (b.st.tet - 50) / 500, 0.05, 0.6))) { a.jambes += rnd(9, 15); soAdd(a, -4); b.rp += 1.5; return {k: 'rate', i, m: M.k, chk: 1}; }
   if (!chance(clamp(acc, 0.05, 0.94))) { if (big) a.exp = 2; return {k: 'rate', i, m: M.k, sg: M.sg, by: o.by}; }
-  a.sc.tch++; let d = rnd(M.d[0], M.d[1]) * DMG * (0.6 + a.st.pui / 128) * (0.7 + a.so / 330) * (o.dm || 1) * (F.kg > 90 ? 1.1 : F.kg < 58 ? 0.93 : 1) * (F.soft ? 0.86 : 1), bl = 0;
+  a.sc.tch++; let d = rnd(M.d[0], M.d[1]) * DMG * (0.6 + a.st.pui / 128) * (0.7 + a.so / 330) * (o.dm || 1) * (F.kg > 90 ? 1.1 : F.kg < 58 ? 0.93 : 1) * (F.soft ? 0.86 : 1) * (a.mv && a.mv[M.k] ? 1 + a.mv[M.k].dm : 1), bl = 0;
   if (z === 't' && F.pos !== 'sol') { const g = o.blk ? 0.62 : 0.3; bl = b.gd / 100 * g; d *= 1 - bl; b.gd = clamp(b.gd - d * (o.blk ? 1.1 : 0.8)); }
   const R = {k: 'touche', i, m: M.k, sg: M.sg, z, d, blk: o.blk && z === 't', by: o.by}; a.rp += d * (R.blk ? 0.5 : 1); F.amb += d * 0.5; F.max = Math.max(F.max, d);
   if (b.thr && F.r >= b.thr && z !== 'j' && d > 3 && chance(0.6)) { R.ko = 1; b.tete += d; F.amb += 8; F.over = {w: i, how: F.pos === 'sol' ? 'TKO' : 'KO', m: M.k, sg: M.sg, faux: 1}; return R; }
