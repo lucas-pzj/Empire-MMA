@@ -121,8 +121,8 @@ const nemCard = () => { const N = S.nem, p = nemP(); if (!N || !p || !['on', 'fi
 // ---------- Le mois, côté coups de théâtre ----------
 function dramaMonth(R) {
   let n = 0; if (S.t < 1) return; n += nightMonth(R) || 0; if (S.flags.leurre && S.t < S.flags.leurre) S.hd0 = -4; else if (S.flags.livre && S.t < S.flags.livre) S.hd0 = 4; else if (!(S.plot && S.plot.k === 'taupe')) S.hd0 = 0;
-  n += plotMonth(R) || 0; if (!n) n += nemMonth(R) || 0; if (!n) { const P = S.crew.filter(p => managed(p) && !p.pote && p.con && S.t - p.t0 > 3 && (rate(p) > 40 || p.fans > 6000) && since('po' + p.id) > 7).filter(p => chance(clamp(0.02 + (rate(p) - 40) / 700 + (50 - byRel(p)) / 380 - staffLv('jur') * 0.008, 0.005, 0.24)))[0]; if (P) { S.seen['po' + P.id] = S.t; pushModal(poachModal(P)); n++; } }
-  for (const p of S.crew) if (!n && managed(p) && p.con && p.con.left <= 0 && !busyP(p)) { pushModal(endConModal(p)); n++; break; }
+  n += plotMonth(R) || 0; if (!n) n += nemMonth(R) || 0; if (!n) { const P = jobIs('m') ? null : S.crew.filter(p => managed(p) && !p.pote && p.con && S.t - p.t0 > 3 && (rate(p) > 40 || p.fans > 6000) && since('po' + p.id) > 7).filter(p => chance(clamp(0.02 + (rate(p) - 40) / 700 + (50 - byRel(p)) / 380 - staffLv('jur') * 0.008, 0.005, 0.24)))[0]; if (P) { S.seen['po' + P.id] = S.t; pushModal(poachModal(P)); n++; } }
+  for (const p of S.crew) if (!n && managed(p) && p.con && p.con.left <= 0 && !busyP(p)) { pushModal(jobIs('m') ? mgRenew(p) : endConModal(p)); n++; break; }
   for (const p of S.crew.slice()) if (!n && !p.pote && byRel(p) < 8 && !(S.plot && S.plot.id === p.id) && chance(0.34)) { leave(p, 'claque', chance(0.4) ? pick(RGK) : null); pushModal({who: p.id, cat: 'bad', md: 10, title: 'La porte claque', text: `<p><b>${esc(nm(p))}</b> est ${p.g === 'f' ? 'partie' : 'parti'} sans prévenir. Sur le crochet, un mot : « ${esc((grudge(p) || {x: 'Trop, c’est trop'}).x)}. »</p>`, choices: [{l: 'Encaisser', f: () => ({title: 'Silence', res: ok('Le crochet bouge encore un peu.', {happy: -9, resp: -2})})}]}); n++; break; } R.dr = n;
 }
 // une salle rivale fait une offre à quelqu'un de chez toi

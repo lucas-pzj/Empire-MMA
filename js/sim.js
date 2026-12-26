@@ -26,7 +26,7 @@ const drawK = p => clamp(0.75 + (p.hy || 0) / 130 + Math.log10(Math.max(60, p.fa
 function purseFor(p, lg, foe, title) { const L = lgO(lg), k = clamp((rate(p) - L.q[0]) / Math.max(8, L.q[1] - L.q[0]), 0, 1); let b = (L.p[0] + (L.p[1] - L.p[0]) * Math.pow(k, 1.5)) * drawK(p) * rnd(0.88, 1.14) * (p.lc && p.lc.lg === lg ? p.lc.k || 1 : 1); if (p.rk != null && p.lg === lg) b *= 1.05 + (10 - p.rk) * 0.05; if (p.rk === 0) b *= 1.7; if (title) b *= 1.7; if (lg === 'mono') b *= 1 + Math.max(0, Math.log10(Math.max(1, p.fans)) - 5) * 0.8; const r = b > 20000 ? 1000 : b > 2000 ? 100 : b > 200 ? 50 : 10; return Math.round(b / r) * r; }
 function mkOffer(p, lg, foe, o) { o = o || {}; const b = o.b == null ? purseFor(p, lg, foe, o.title) : o.b; if (!foe.lg || !(S.wld[foe.lg] && S.wld[foe.lg][foe.cls] && S.wld[foe.lg][foe.cls].includes(foe))) S.foes[foe.id] = foe; return Object.assign({id: uid(), k: 'fight', p: p.id, foe: foe.id, lg, cls: p.cls, in: o.in == null ? (LG[lg] && LG[lg].lv > 1 ? ri(1, 3) : ri(0, 2)) : o.in, b, wb: Math.round(b * 0.6 / 10) * 10, rds: o.title ? 5 : 3, title: o.title ? 1 : 0, exp: S.t + 1, kind: lgO(lg).kind}, o.x || {}); }
 function foeFor(p, lg) {
-  const r = rate(p), L = lgO(lg); if (lg === 'quart') return mkFighter({cls: p.cls, q: clamp(r + rnd(-7, 3), 18, isAm(p) ? 52 : 36), nat: 'fr', tot: ri(0, 4), age: ri(18, 31)}); if (lg === 'region') return mkFighter({cls: p.cls, q: clamp(r + rnd(-6, 6) + (p.raw > 0 ? 6 : 0), 28, 50), nat: chance(0.9) ? 'fr' : pick(NATK)});
+  const r = rate(p) + rdQ(p), L = lgO(lg); if (lg === 'quart') return mkFighter({cls: p.cls, q: clamp(r + rnd(-7, 3), 18, isAm(p) ? 52 : 36), nat: 'fr', tot: ri(0, 4), age: ri(18, 31)}); if (lg === 'region') return mkFighter({cls: p.cls, q: clamp(r + rnd(-6, 6) + (p.raw > 0 ? 6 : 0), 28, 50), nat: chance(0.9) ? 'fr' : pick(NATK)});
   const N = roster(lg, p.cls); if (p.lg !== lg || p.rk == null) { if (chance(0.45)) return mkFighter({cls: p.cls, q: L.q[0] + rnd(-5, 3), nat: L.nat && chance(0.5) ? L.nat : undefined}); return N[ri(8, 10)]; } const i = p.rk; if (i === 0) return N[ri(0, 2)]; const j = clamp(chance(0.72) ? i - ri(1, 3) : i + ri(0, 2), i <= 2 && (p.str || 0) > 1 ? 0 : 1, 10); return N[j];
 }
 // le contrat de ligue arrive au bout : prolonger, ou partir libre
@@ -39,12 +39,13 @@ function offersMonth(init) {
   for (const p of mine()) if (p.lg && p.lg !== 'moi') p.top = topLv(p);
   S.off = S.off.filter(o => o.exp >= S.t && AP(o.p) && (o.foe ? AP(o.foe) : 1) && offOk(o, AP(o.p))); const mm = staffLv('mm');
   for (const p of mine()) {
+    if (jobIs('m') && rdC(p) && rdC(p).off) continue;
     if (p.lc && p.lc.left <= 0 && !busyP(p) && managed(p)) leagueEnd(p);
     if (!managed(p) || p.off > 0 || busyP(p) || S.off.filter(o => o.p === p.id).length > 2) continue; const r = rate(p), n = nFights(p), ex = p.con2;
     if (p.lg) { const L = lgO(p.lg); if (p.lg === 'moi') continue; if (S.t - (p.lf || 0) >= 1 && chance(0.6 + mm * 0.05)) { let foe = foeFor(p, p.lg), t = 0; if (foe && p.rk != null && (p.rk === 0 || (p.rk <= 3 && (p.str || 0) >= 2 && chance(0.6)))) { t = 1; if (p.rk !== 0) foe = roster(p.lg, p.cls)[0]; } if (foe && foe.id !== p.id && !S.sched.some(x => x.foe === foe.id)) S.off.unshift(mkOffer(p, p.lg, foe, {title: t})); } if (p.lc && p.lc.left <= 0 && p.rk !== 0 && !busyP(p)) S.off = S.off.filter(o => o.p !== p.id || o.k === 'con'); }
     else {
       if (isAm(p)) proCall(p); const amat = isAm(p), k = init ? 1 : 0.72 + mm * 0.05 + S.sk.reseau / 500; if (chance(k)) S.off.unshift(mkOffer(p, amat ? 'quart' : 'region', foeFor(p, amat ? 'quart' : 'region'), init ? {in: 1} : {})); if (!isAm(p) && (n >= 2 || p.pro) && chance(0.32 + S.sk.reseau / 300)) S.off.unshift(mkOffer(p, 'region', foeFor(p, 'region')));
-      if (!isAm(p) && p.w >= 3 && p.w > p.l) { const C = LK.filter(l => LG[l].lv > 1 && !lgNeed(p, l) && r >= LG[l].q[0] - 4 - (S.bos[l] - 50) / 25 && r < LG[l].q[1] + 8 && !S.off.some(o => o.k === 'con' && o.p === p.id && o.lg === l)); if (C.length && chance(0.3 + mm * 0.05 + (p.str > 2 ? 0.16 : 0) + S.hype / 300)) { const l = C.sort((a, b) => LG[b].lv - LG[a].lv + rnd(-0.8, 0.8))[0]; S.off.unshift({id: uid(), k: 'con', p: p.id, lg: l, exp: S.t + 2}); } }
+      if (!jobIs('m') && !isAm(p) && p.w >= 3 && p.w > p.l) { const C = LK.filter(l => LG[l].lv > 1 && !lgNeed(p, l) && r >= LG[l].q[0] - 4 - (S.bos[l] - 50) / 25 && r < LG[l].q[1] + 8 && !S.off.some(o => o.k === 'con' && o.p === p.id && o.lg === l)); if (C.length && chance(0.3 + mm * 0.05 + (p.str > 2 ? 0.16 : 0) + S.hype / 300)) { const l = C.sort((a, b) => LG[b].lv - LG[a].lv + rnd(-0.8, 0.8))[0]; S.off.unshift({id: uid(), k: 'con', p: p.id, lg: l, exp: S.t + 2}); } }
     }
   }
   // le parking, pour ceux qui ont une réputation de ce côté-là
@@ -64,7 +65,7 @@ function nextMonth() {
   const R = {t: S.t, d: dateStr(), news: [], res: []}, cash0 = S.cashStart == null ? S.cash : S.cashStart;
   // les combats de la bande où tu n'étais pas
   for (const x of S.sched.filter(q => q.t <= S.t)) { const p = AP(x.p); if (p.off > 0) { S.sched = S.sched.filter(q => q !== x); if (x.nem && S.nem) S.nem.st = 'final'; R.news.push(nm(p) + ' déclare forfait : ' + (p.offx || 'blessure') + '.'); } else autoFight(x, R); }
-  crewMonth(R); worldMonth(R); gymMonth(R); orgMonth(R); orgMonth2(R);
+  crewMonth(R); worldMonth(R); gymMonth(R); orgMonth(R); orgMonth2(R); mgMonth(R);
   // l'argent
   if (gymIn()) earn(gymIn(), 'adh'); if (rent()) spend(rent(), 'loyer'); if (staffPay()) spend(staffPay(), 'equipe'); spend(lifeCost(), 'vie'); for (const s of S.spons.slice()) { earn(s.m, 'spons'); if (--s.left <= 0) { S.spons = S.spons.filter(q => q !== s); R.news.push('Fin de contrat avec ' + s.n + '.'); } } dealsMonth(R);
   if (S.debt) { const d = S.debt, it = d.a * d.r / 12, pp = Math.min(d.a + it, d.pay); spend(pp, 'pret'); d.a = Math.max(0, d.a + it - pp); if (d.a < 1) { S.debt = null; note('Prêt remboursé jusqu’au dernier centime.'); } }
@@ -75,7 +76,7 @@ function nextMonth() {
   R.dc = Math.round(S.cash - cash0); R.mon = Object.assign({}, S.mon); S.last = {dc: R.dc, mon: R.mon, d: R.d}; S.mon = {}; S.hist.cash.push(Math.round(S.cash)); S.hist.fans.push(S.fans); for (const k of ['cash', 'fans']) if (S.hist[k].length > 60) S.hist[k].shift();
   tick(); offersMonth(); feedMonth(); if (chance(0.6)) newSms(); S.news = {d: dateStr(), t: NEWSM[S.m] && chance(0.75) ? NEWSM[S.m] : R.news.length && chance(0.5) ? R.news[0] : fresh(NEWS)}; pushMonth(R); return R;
 }
-function tick() { S.t++; S.m++; if (S.m > 11) { S.m = 0; S.y++; } if (S.t % 12 === 0) { S.age++; for (const p of mine()) p.age++; S.fam.bro.age++; } S.used = {}; S.wk = 4; S.cashStart = S.cash; S.pros = S.pros.filter(p => !p.exp || p.exp > S.t); checkGoal(); }
+function tick() { S.t++; S.m++; if (S.m > 11) { S.m = 0; S.y++; } if (S.t % 12 === 0) { S.age++; for (const p of mine()) p.age++; S.fam.bro.age++; } S.used = {}; S.wk = BAT(); S.cashStart = S.cash; S.pros = S.pros.filter(p => !p.exp || p.exp > S.t); checkGoal(); }
 
 // ---------- Les objectifs : une liste par métier, celle de ton départ d'abord ----------
 const goalK = () => S.job || S.start;
@@ -88,7 +89,7 @@ function gain(p, k, v) { const lim = Math.min(97, p.pot + (STY[p.sty].b[k] > 5 ?
 function crewMonth(R) {
   for (const p of S.crew.slice()) {
     if (p.off > 0) { p.off--; p.fat = clamp(p.fat - 24); if (!p.off) { note(nm(p) + ' est de retour.'); p.offx = null; } } else {
-      const g = growK(p) * (1 + gymTr() * 0.3), ord = p.ord && p.ord !== 'auto' && p.ord !== 'repos' ? [p.ord, p.ord, TRN[p.ord].s2] : p.ord === 'repos' ? [] : [pick(TRK), pick(TRK), pick(Object.keys(STY[p.sty].b).filter(k => TRN[k] && STY[p.sty].b[k] > 0).concat(['car']))];
+      const g = growK(p) * clbK(p) * (1 + gymTr() * 0.3), ord = p.ord && p.ord !== 'auto' && p.ord !== 'repos' ? [p.ord, p.ord, TRN[p.ord].s2] : p.ord === 'repos' ? [] : [pick(TRK), pick(TRK), pick(Object.keys(STY[p.sty].b).filter(k => TRN[k] && STY[p.sty].b[k] > 0).concat(['car']))];
       for (const k of ord) gain(p, k, g * 0.62 * (1 + (['box', 'kick'].includes(k) ? staffLv('frap') : ['lut', 'sol'].includes(k) ? staffLv('lutt') : staffLv('prep')) * 0.09) * (1 + eqSt(k) * 0.04) * prosK()); p.fat = clamp(p.fat + (p.ord === 'repos' ? -34 : p.tr === 'bosseur' ? 1 : -7) - staffLv('kine') * 2.5 - eqRe() * 1.8); if (p.ord === 'repos') p.mood = clamp(p.mood + 4);
       if (!busyP(p) && chance((p.tr === 'verre' ? 0.045 : 0.018) + Math.max(0, p.fat - 60) / 700)) { hurtP(p, 1); R.news.push(nm(p) + ' s’est blessé' + (p.g === 'f' ? 'e' : '') + ' à l’entraînement : ' + p.offx + '.'); }
     }
