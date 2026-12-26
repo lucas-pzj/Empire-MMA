@@ -279,4 +279,4 @@ header.top{background:var(--pl);padding:calc(12px + env(safe-area-inset-top,0px)
 .two.ci{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
 
 .stgs{display:flex;gap:5px;margin:4px 0 10px}.stgs i{flex:1;height:8px;border-radius:4px;background:#8a6a5a55}.stgs i.on{background:#c4500a}.plan>.hme{outline:2px solid #c4500a;border-radius:8px;padding:6px 8px;margin:0 -8px}
-.subt.s5{display:flex!important;gap:8px;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}.subt.s5::-webkit-scrollbar{display:none}.subt.s5 button{flex:0 0 auto;padding-left:14px;padding-right:14px}
+.subt.s5{display:flex!important;gap:8px;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}.subt.s5::-webkit-scrollbar{display:none}.subt.s5 button{flex:1 0 auto!important;padding-left:12px!important;padding-right:12px!important}
