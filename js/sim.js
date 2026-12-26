@@ -2,7 +2,7 @@
 // ===================== LE MONDE ET LE MOIS : classements, propositions, argent, humeurs =====================
 const staffLv = k => S && S.staff[k] ? S.staff[k].lv : 0;
 const mine = () => (S.f && !S.f.ret ? [S.f] : []).concat(S.crew);
-const managed = p => p.self || (!p.mate && S.crew.includes(p));   // ceux dont tu choisis les combats
+const managed = p => p.self || coachJ() && (!p.mate && S.crew.includes(p));   // ceux dont tu choisis les combats
 const gymTr = () => S.gym ? GYM[S.gym.lv].tr : S.home === 'club' ? 0.4 : 0;
 
 // ---------- Les classements : dix places et une ceinture, par ligue et par catégorie ----------
@@ -64,7 +64,7 @@ function nextMonth() {
   const R = {t: S.t, d: dateStr(), news: [], res: []}, cash0 = S.cashStart == null ? S.cash : S.cashStart;
   // les combats de la bande où tu n'étais pas
   for (const x of S.sched.filter(q => q.t <= S.t)) { const p = AP(x.p); if (p.off > 0) { S.sched = S.sched.filter(q => q !== x); if (x.nem && S.nem) S.nem.st = 'final'; R.news.push(nm(p) + ' déclare forfait : ' + (p.offx || 'blessure') + '.'); } else autoFight(x, R); }
-  crewMonth(R); worldMonth(R); gymMonth(R); orgMonth(R);
+  crewMonth(R); worldMonth(R); gymMonth(R); orgMonth(R); orgMonth2(R);
   // l'argent
   if (gymIn()) earn(gymIn(), 'adh'); if (rent()) spend(rent(), 'loyer'); if (staffPay()) spend(staffPay(), 'equipe'); spend(lifeCost(), 'vie'); for (const s of S.spons.slice()) { earn(s.m, 'spons'); if (--s.left <= 0) { S.spons = S.spons.filter(q => q !== s); R.news.push('Fin de contrat avec ' + s.n + '.'); } } dealsMonth(R);
   if (S.debt) { const d = S.debt, it = d.a * d.r / 12, pp = Math.min(d.a + it, d.pay); spend(pp, 'pret'); d.a = Math.max(0, d.a + it - pp); if (d.a < 1) { S.debt = null; note('Prêt remboursé jusqu’au dernier centime.'); } }
@@ -78,7 +78,7 @@ function nextMonth() {
 function tick() { S.t++; S.m++; if (S.m > 11) { S.m = 0; S.y++; } if (S.t % 12 === 0) { S.age++; for (const p of mine()) p.age++; S.fam.bro.age++; } S.used = {}; S.wk = 4; S.cashStart = S.cash; S.pros = S.pros.filter(p => !p.exp || p.exp > S.t); checkGoal(); }
 
 // ---------- Les objectifs : une liste par métier, celle de ton départ d'abord ----------
-const goalK = () => S.start === 'f' ? 'f' : S.start;
+const goalK = () => S.job || S.start;
 const goalNow = () => { const k = goalK(), i = S.goal[k] || 0; return GOALS[k][i] || null; };
 function checkGoal() { if (!S) return; for (let n = 0; n < 3; n++) { const g = goalNow(); if (!g) return; const [v, m] = g.v(); if (v < m) return; S.goal[goalK()] = (S.goal[goalK()] || 0) + 1; note('Objectif atteint : ' + g.t + fx(Object.assign({}, g.r))); sfx('ok'); logm('Objectif atteint : ' + g.t + '.'); } }
 

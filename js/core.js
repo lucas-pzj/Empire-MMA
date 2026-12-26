@@ -92,7 +92,7 @@ const memSum = p => sum(p.mem || [], m => m.v * Math.max(0.25, 1 - (S.t - m.t) /
 
 // ---------- Nouvelle partie ----------
 function baseState(o) {
-  S = {v: VERSION, gid: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), name: o.name || 'Lucas', sur: o.sur || 'Royer', g: o.g || 'h', look: o.look || 0, start: o.start, city: o.city || 'romans',
+  S = {v: VERSION, gid: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), name: o.name || 'Lucas', sur: o.sur || 'Royer', g: o.g || 'h', look: o.look || 0, start: o.start, job: o.start, vault: {}, city: o.city || 'romans',
     y: START_YEAR, m: 0, t: 0, age: 20, cash: 400, debt: null, fans: 140, hype: 3, resp: 10, happy: 64, stress: 16, health: 88, louche: 0,
     sk: {tchatche: 18, oeil: 18, coaching: 14, reseau: 8}, wk: 4, used: {}, f: null, crew: [], pros: [], out: [], wld: {}, foes: {}, off: [], sched: [], gala: null, org: null, gym: null, gymN: o.gym || 'La Poissonnerie', home: 'club',
     riv: {}, bos: {}, staff: {}, spons: [], links: {}, deal: {}, sms: [], feed: [], log: [], ach: {}, flags: {}, seen: {}, stat: {}, mon: {}, last: null, hist: {cash: [], fans: []}, goal: {}, news: null, nem: null, plot: null, belts: [], lost: [],
@@ -104,7 +104,7 @@ function clubMates(n) { const L = shuf(STK.filter(k => STARS[k].lvl === 0)).slic
 function newGame(o) {
   baseState(o); const c = CITIES[S.city].n;
   if (o.start === 'f') { S.age = 20; S.cash = 380; S.f = mkSelf(o); clubMates(4); logm('Un sac de sport, un protège-dents trop grand, et une adresse : La Poissonnerie, ' + aV(S.city) + '.'); }
-  else if (o.start === 'o') { S.age = 27; S.cash = 2900; S.sk.tchatche = 38; S.sk.reseau = 24; S.home = 'gymnase'; S.org = mkOrg(o.org || 'Coq Fighting'); clubMates(2); S.crew.forEach(p => { p.mate = 0; p.con = {pct: 10, n: 6, left: 6, t0: 0}; }); logm('Quatre-vingts chaises pliantes, une cage louée, un micro qui siffle. ' + S.org.n + ' est né ' + aV(S.city) + '.'); }
+  else if (o.start === 'o') { S.age = 27; S.cash = 4200; S.sk.tchatche = 38; S.sk.reseau = 24; S.home = 'gymnase'; S.org = mkOrg(o.org || 'Coq Fighting'); orgFix(S.org, S); clubMates(2); logm('Quatre-vingts chaises pliantes, une cage louée, un micro qui siffle. ' + S.org.n + ' est né ' + aV(S.city) + '.'); }
   else if (o.start === 'g') { S.age = 34; S.cash = 2200; S.sk.coaching = 42; S.sk.oeil = 34; S.resp = 18; S.gym = {lv: 0, adh: 12, since: 0}; clubMates(2); S.crew.forEach(p => { p.mate = 0; p.con = {pct: 15, n: 8, left: 8, t0: 0}; }); S.pros = [mkProspect({lvl: 0}), mkProspect({lvl: 0})]; logm('Josy t’a donné les clés, la balance à thon et un conseil : « Baisse jamais le chauffage. Y en a pas. »'); }
   else { S.age = 24; S.cash = 1300; S.sk.tchatche = 46; S.sk.reseau = 20; S.home = 'kebab'; const p = mkFriend(); S.crew.push(p); p.con = {pct: 20, n: 99, left: 99, t0: 0}; S.flags.pote = p.id; logm('Tu connais ' + nm(p) + ' depuis la maternelle. ' + gx(p, '{Il|Elle}') + ' a les mains, toi t’as la tchatche.'); }
   for (const p of S.crew) lkOf(p); if (S.f) S.f.fans = S.fans; offersMonth(true); S.news = {d: dateStr(), t: pick(NEWS0)}; S.hist.cash.push(Math.round(S.cash)); S.hist.fans.push(S.fans); firstSms(); feedStart(); return S;
@@ -116,7 +116,7 @@ function ensure(o) {
   const d = {sk: {tchatche: 18, oeil: 18, coaching: 14, reseau: 8}, staff: {}, links: {}, deal: {}, riv: {}, bos: {}, foes: {}, wld: {}, goal: {}, sms: [], feed: [], log: [], ach: {}, flags: {}, seen: {}, stat: {}, mon: {}, used: {}, hist: {cash: [], fans: []}, pros: [], out: [], off: [], sched: [], belts: [], lost: [], spons: [], kids: []};
   for (const k in d) { if (o[k] == null) o[k] = d[k]; else if (typeof d[k] === 'object' && !Array.isArray(d[k])) o[k] = Object.assign({}, d[k], o[k]); }
   for (const k of RGK) if (!o.riv[k]) o.riv[k] = {rel: 46, pow: RG[k].pow, beef: 0}; for (const k of LK) if (o.bos[k] == null) o.bos[k] = 50; if (o.wk == null) o.wk = 4; if (o.louche == null) o.louche = 0; if (!o.gid) o.gid = 'p' + hsh(o.name + o.sur + o.start);
-  splitOld(o.f); for (const p of o.crew) splitOld(p); o.off = o.off.filter(q => offOk(q, q.p === 'moi' ? o.f : o.crew.find(p => p.id === q.p))); return o;
+  splitOld(o.f); const sv = S; S = o; try { jobFix(o); } finally { S = sv; } for (const p of o.crew) splitOld(p); o.off = o.off.filter(q => offOk(q, q.p === 'moi' ? o.f : o.crew.find(p => p.id === q.p))); return o;
 }
 
 // ---------- Sauvegardes (navigateur + compte) ----------

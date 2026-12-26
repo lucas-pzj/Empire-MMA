@@ -18,7 +18,7 @@ const ACT = {
 };
 // les touches de l'accueil, selon ce que tu es devenu
 function homeKeys() {
-  const f = !!mainF(), m = crewM().length > 0, poorB = S.cash < 6000 && S.fans < 60000 && !(S.gym && S.gym.lv > 1), A = [], B = []; if (f) A.push('train'); if (S.org) A.push(S.gala ? 'buzz' : 'gala'); if (f || m) A.push('find'); if (m) A.push('bande'); else if (f) A.push('spar'); if (capL() > 0) A.push('scout'); A.push('post', 'rest'); if (A.length % 2) A.push(poorB ? 'boulot' : 'spon'); for (const k of ['spon', 'camp'].concat(poorB ? ['boulot'] : [], m && f ? ['spar'] : [])) if (!A.includes(k)) B.push(k); return [A, B];
+  const f = !!mainF(), m = coachJ() && crewM().length > 0, poorB = S.cash < 6000 && S.fans < 60000 && !(S.gym && S.gym.lv > 1), A = [], B = []; if (f) A.push('train'); if (S.org) A.push(S.gala ? 'buzz' : 'gala', 'recrut', 'attise'); if (f || m) A.push('find'); if (m) A.push('bande'); else if (f) A.push('spar'); if (capL() > 0) A.push('scout'); A.push('post', 'rest'); if (A.length % 2) A.push(poorB ? 'boulot' : 'spon'); for (const k of (S.job === 'o' ? ['spon'] : ['spon', 'camp']).concat(poorB ? ['boulot'] : [], m && f ? ['spar'] : [])) if (!A.includes(k)) B.push(k); return [A, B];
 }
 function doAct(k) { const a = ACT[k]; if (!a) return; const n = a.no(); if (n) return n; return a.go(); }
 
