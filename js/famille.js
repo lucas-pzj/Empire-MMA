@@ -1,10 +1,10 @@
 'use strict';
-// ===================== LA FAMILLE : ce qui relie les neuf Empire entre eux =====================
-// Le même fichier dans les neuf jeux. Chaque jeu laisse une « carte » de sa partie en cours dans la mémoire du navigateur ;
-// les huit autres la lisent. Rien d'autre ne circule : ni argent, ni sauvegarde.
+// ===================== LA FAMILLE : ce qui relie les douze Empire entre eux =====================
+// Le même fichier dans les douze jeux. Chaque jeu laisse une « carte » de sa partie en cours dans la mémoire du navigateur ;
+// les onze autres la lisent. Rien d'autre ne circule : ni argent, ni sauvegarde.
 const FAM8 = (function () {
-  const KS = ['ban', 'ff', 'cla', 'pla', 'mma', 'sap', 'mec', 'noc', 'agr', 'piz', 'imm'], ME = window.FAM8_K, CK = k => 'empire-fam-' + k, IK = k => 'empire-fam-recu-' + k;
-  const G1 = ['ban', 'ff', 'cla', 'mma'];   // frères et sœurs entre eux ; les cinq autres aussi ; entre les deux : cousins
+  const KS = ['ban', 'ff', 'cla', 'pla', 'mma', 'sap', 'mec', 'noc', 'agr', 'piz', 'imm', 'mil'], ME = window.FAM8_K, CK = k => 'empire-fam-' + k, IK = k => 'empire-fam-recu-' + k;
+  const G1 = ['ban', 'ff', 'cla', 'mma'];   // frères et sœurs entre eux ; les huit autres aussi ; entre les deux : cousins
   const jget = q => { try { return JSON.parse(localStorage.getItem(q) || 'null'); } catch (e) { return null; } }, jset = (q, v) => { try { localStorage.setItem(q, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = a => a[Math.floor(Math.random() * a.length)], ch = p => Math.random() < p, es = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const txt = (s, n) => String(s == null ? '' : s).replace(/[<>"`]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 40), num = v => isFinite(+v) ? +v : 0;
@@ -15,7 +15,7 @@ const FAM8 = (function () {
 
   // ---------- Lire une sauvegarde sans carte (parties d'avant la mise à jour) ----------
   const SLOTS = {ban: ['empire-bancaire-v1', 'empire-bancaire-v1-s2', 'empire-bancaire-v1-s3', 'empire-bancaire-v1-s4', 'empire-bancaire-v1-s5']};
-  for (const [k, n] of [['ff', 'fastfood'], ['cla', 'bitume'], ['pla', 'platine'], ['mma', 'mma'], ['sap', 'sape'], ['mec', 'mecanique'], ['noc', 'nocturne'], ['imm', 'immo'], ['agr', 'agricole'], ['piz', 'pizza']]) SLOTS[k] = [1, 2, 3].map(i => 'empire-' + n + '-slot-' + i);
+  for (const [k, n] of [['ff', 'fastfood'], ['cla', 'bitume'], ['pla', 'platine'], ['mma', 'mma'], ['sap', 'sape'], ['mec', 'mecanique'], ['noc', 'nocturne'], ['imm', 'immo'], ['agr', 'agricole'], ['piz', 'pizza'], ['mil', 'militaire']]) SLOTS[k] = [1, 2, 3].map(i => 'empire-' + n + '-slot-' + i);
   function readSave(k, o) {
     if (!o || typeof o !== 'object' || !o.name || o.over || (k !== 'ban' && o.story) || o.defi) return null;
     const nm = txt(o.name + ' ' + (k === 'ban' ? (o.family && o.family.sur) || '' : o.sur || ''), 34), b = {k, nm, g: o.g || (o.sex ? o.sex === 'F' ? 'f' : 'h' : gOf(o.name)), age: num(o.age) || 26, at: num(o.savedAt), gid: txt(o.gid || nm, 40), st: '', star: [], news: [], svg: '', own: 0, w: num(o.cash), org: ''};
@@ -26,7 +26,7 @@ const FAM8 = (function () {
       else if (k === 'cla') S(o.net, o.net && o.net.name, num(o.sale) + num(o.off));
       else if (k === 'pla') S(!o.job, o.label);
       else if (k === 'mma') S(o.org || o.gym || o.ag, (o.org && o.org.n) || (o.gym && o.gymN) || (o.ag && o.ag.n));
-      else if (k === 'imm') S(o.biens && o.biens.length, o.ag && o.ag.nm); else if (k === 'noc') S(o.clubs && o.clubs.length, o.nm); else if (k === 'agr') S(o.par && o.par.length, o.nm); else S(o.shops && o.shops.length, o.nm);
+      else if (k === 'mil') S(0, '', 0); else if (k === 'imm') S(o.biens && o.biens.length, o.ag && o.ag.nm); else if (k === 'noc') S(o.clubs && o.clubs.length, o.nm); else if (k === 'agr') S(o.par && o.par.length, o.nm); else S(o.shops && o.shops.length, o.nm);
     } catch (e) {}
     return b;
   }
@@ -54,7 +54,7 @@ const FAM8 = (function () {
   }
   const strip = s => String(s).replace(/<[^>]+>/g, '');
 
-  // ---------- Les neuf jeux : comment chacun reçoit la famille ----------
+  // ---------- Les douze jeux : comment chacun reçoit la famille ----------
   const E1 = (o, m) => { const r = {}; for (const k in o) if (m[k] && o[k]) r[m[k]] = (r[m[k]] || 0) + o[k]; return r; };
   const okE = {moral: 'happy', stress: 'stress', health: 'health', cash: 'cash'};
   const newer = (extra, x) => Object.assign({
@@ -89,6 +89,9 @@ const FAM8 = (function () {
     agr: newer({rep: 'resp', buzz: 'vil', heat: 'louche'}, {own: () => S.par.length > 0, org: () => S.par.length ? S.nm : '', stars: () => S.crew.slice().sort((a, b) => (b.rel || 0) - (a.rel || 0)), join: s => crewG(s, 50) && 'T’attend dans tes repérés, bottes aux pieds.'}),
     piz: newer({rep: 'resp', buzz: 'hype', heat: 'louche'}, {own: () => S.shops.length > 0, org: () => S.shops.length ? S.nm : '', stars: () => S.crew.slice().sort((a, b) => (b.rel || 0) - (a.rel || 0)), join: s => !S.shops.length ? 0 : crewG(s, 48) && 'T’attend dans La bande, tablier plié sur le bras.'})
   };
+  // le soldat : pas de boîte, pas de rue, mais une bande et un uniforme
+  HOSTS.mil = newer({}, {fx: o => fx(E1(o, {moral: 'moral', stress: 'fat', health: 'sante', rep: 'note', buzz: 'coh', heat: 'louche', cash: 'cash'})), nw: () => S.cash, nat: () => 0, own: () => false, org: () => unitO().s, st: () => S.over ? ({sante: S.g === 'f' ? 'Réformée' : 'Réformé', justice: S.g === 'f' ? 'Radiée' : 'Radié'}[S.over] || 'À la retraite') + ', ' + unitO().s : summary(S).st, jail: () => S.arr > 0 ? 1 : 0, mar: () => S.love && S.love.st === 2 ? 1 : 0, cash: a => earn(a, 'div'),
+    stars: () => S.crew.filter(p => !p.bl).sort((a, b) => b.rel - a.rel), pface: p => face(p, 48), join: s => { if (S.crew.length >= 7 || S.ox) return 0; const p = mkCrew({g: s.g}); p.n = s.n; S.crew.push(p); return 'A signé ce matin. Rejoint ta bande, onglet La bande.'; }});
   const H = Object.assign({busy: () => Q.length, tm: () => S.t, sur: () => S.sur || '', skey: () => SKEY(SLOT), ach: () => [Object.keys(S.ach || {}).length, ACH.length]}, HOSTS[ME] || {});
   const conv = r => !r ? null : typeof r === 'string' ? r : r.t ? H.modal(r) : r;
   const on = () => { try { return !!(S && !S.over && !(ME !== 'ban' && S.story) && !S.defi && S.name); } catch (e) { return false; } };
@@ -99,16 +102,18 @@ const FAM8 = (function () {
 
   // ---------- Ma carte, à chaque sauvegarde ----------
   let lastSig = '', lastSvg = '';
+  const fini = () => { try { return ME === 'mil' && !!(S && S.over && S.name && !S.defi); } catch (e) { return false; } };
   function publish() {
-    if (!on()) return; const o = L(), w = Math.round(val(H.nw, S.cash)), a = val(H.ach, [0, 0]), sig = [S.name, S.age, w, H.tm(), SLOT, val(H.org, ''), o.news.length, S.look].join('|'); if (sig === lastSig) return; lastSig = sig;
+    if (!on() && !fini()) return; if (fini() && !L().fin) { const q = {sante: 'reforme', justice: 'radie'}[S.over] || 'retraite'; L().fin = 1; L().news.unshift({id: q + '-' + H.tm(), q, m: H.tm(), at: Date.now()}); } const o = L(), w = Math.round(val(H.nw, S.cash)), a = val(H.ach, [0, 0]), sig = [S.name, S.age, w, H.tm(), SLOT, val(H.org, ''), o.news.length, S.look, S.over].join('|'); if (sig === lastSig) return; lastSig = sig;
     const f = val(H.face, ''); if (f) lastSvg = f; const c = {k: ME, nm: (S.name + ' ' + H.sur()).trim(), g: H.g(), age: S.age, org: val(H.org, ''), own: has(H.own) ? 1 : 0, w, st: strip(val(H.st, '')), at: Date.now(), gid: S.gid || S.name + H.sur() + (S.start || S.origin || ''), dev, sk: H.skey(), svg: lastSvg, sc: a[0], sn: a[1], news: o.news,
       star: val(() => H.stars().filter(p => p && (p.b || p.n) && !p.duo && !/^(Les|Le|La) |&| et /.test(p.b || p.n)).slice(0, 3).map(p => ({n: p.b || p.n, g: p.g || (p.sex === 'F' ? 'f' : 'h'), age: p.age || 25, svg: val(() => H.pface(p), '')})), [])};
     if (!jset(CK(ME), c)) { c.star = []; jset(CK(ME), c); }
   }
   // ce qui change chez moi devient une nouvelle chez les autres
   function gossip() {
-    const o = L(), w = val(H.nw, 0), n = {sz: szOf(w), own: has(H.own) ? 1 : 0, jail: val(H.jail, 0), hot: val(H.heat, 0) > 70 ? 1 : 0, neg: S.cash < 0 ? 1 : 0, kids: val(H.kids, 0), mar: val(H.mar, 0), top: w > 5e7 ? 1 : 0}, p = o.snap; o.snap = n; if (!p) return;
+    const o = L(), w = val(H.nw, 0), mil = ME === 'mil', n = {ox: mil && S.ox ? 1 : 0, bl: mil ? S.med[0] : 0, me: mil ? S.med[1] + S.med[2] + S.med[3] : 0, mo: mil ? S.morts.length : 0, sz: szOf(w), own: has(H.own) ? 1 : 0, jail: val(H.jail, 0), hot: val(H.heat, 0) > 70 ? 1 : 0, neg: S.cash < 0 ? 1 : 0, kids: val(H.kids, 0), mar: val(H.mar, 0), top: w > 5e7 ? 1 : 0}, p = o.snap; o.snap = n; if (!p) return;
     const add = q => { const m = H.tm(); if (o.news.some(x => x.q === q && m - x.m < 14)) return; o.news.unshift({id: q + '-' + m + '-' + Math.random().toString(36).slice(2, 6), q, m, at: Date.now()}); o.news.length = Math.min(o.news.length, 4); };
+    if (mil && p.mo != null) { if (n.mo > p.mo) add('deuil'); else if (n.bl > p.bl) add('blesse'); else if (n.me > p.me) add('medaille'); else if (n.ox && !p.ox) add('opex'); }
     if (n.top && !p.top) add('sommet'); else if (n.sz > p.sz && n.sz > (o.szx || 0)) { o.szx = n.sz; add('haut'); } if (n.neg && !p.neg) add('bas'); if (n.own && !p.own) add('patron'); if (n.jail && !p.jail) add('taule'); if (!n.jail && p.jail) add('libre'); if (n.hot && !p.hot) add('chaud'); if (n.kids > p.kids) add('bebe'); if (n.mar && !p.mar) add('mariage');
   }
   function send(k, q) { const a = jget(IK(k)) || []; const L1 = Array.isArray(a) ? a.slice(-5) : []; L1.push({q, from: ME, at: Date.now(), id: Math.random().toString(36).slice(2, 9)}); jset(IK(k), L1); }
@@ -124,10 +129,10 @@ const FAM8 = (function () {
     return H.modal({t: A.t, who: c, x: T(A.x, c), c: [{l: strip(T(A.a[0], c)), s: strip(T(A.a[1], c)), f: () => { o.deal[c.k] = 1; relUp(c.k, 10); return res(c, T(A.a[2], c), A.a[3]); }}, {l: strip(T(A.b[0], c)), f: () => { relUp(c.k, 1); return res(c, T(A.b[1], c), A.b[2]); }}]});
   }
   function newsEv(c, n) {
-    const o = L(); o.vu[c.k + n.id] = 1; o.t = H.tm(); let x = FTX8.news[n.q]; if (typeof x === 'object') x = x[c.k]; const bad = ['bas', 'taule', 'chaud'].includes(n.q);
-    const C = bad ? [{l: 'Être là', s: 'Tu y passes la soirée', f: () => { send(c.k, 'soutien'); relUp(c.k, 10); return res(c, T('Vous n’avez rien réglé. Vous avez mangé, ri une fois, et lavé une casserole à deux. [Il/Elle] t’a raccompagné<<|e>> jusqu’au coin de la rue.', c), {moral: 5, stress: 2, rep: 2}); }}, {l: 'Lui faire la leçon', s: 'Quelqu’un doit le dire', f: () => { send(c.k, 'lecon'); relUp(c.k, -8); return res(c, T('Tu avais raison sur tout. Ça n’a aidé personne. Mamie a raccroché la première.', c), {rep: 2, stress: 3}); }}]
+    const o = L(); o.vu[c.k + n.id] = 1; o.t = H.tm(); let x = FTX8.news[n.q]; if (typeof x === 'object') x = x[c.k]; const bad = ['bas', 'taule', 'chaud', 'opex', 'blesse', 'deuil', 'reforme', 'radie'].includes(n.q);
+    const dur = ['blesse', 'deuil', 'reforme'].includes(n.q), C = dur ? [{l: 'Y aller, tout de suite', s: 'Tu laisses tout en plan', f: () => { send(c.k, 'soutien'); relUp(c.k, 16); return res(c, T(n.q === 'deuil' ? 'Vous avez marché jusqu’au canal. {n} a dit un prénom. Puis une histoire, avec ce prénom dedans. Une histoire drôle. Vous avez ri, et ça a mal tourné, et tu es resté<<|e>>.' : 'Tu as mis du temps à trouver la bonne porte. {n} a fait une blague. Elle n’était pas drôle. Tu as ri quand même, et tu as gardé sa main.', c), {moral: 3, stress: 3, rep: 3}); }}, {l: 'Écrire une lettre', s: 'Tu n’as pas les mots. Tu écris quand même', f: () => { send(c.k, 'soutien'); relUp(c.k, 9); return res(c, T('Trois lignes, après onze brouillons. [Il/Elle] l’a gardée pliée dans sa poche. Tu ne le sauras que des années plus tard.', c), {moral: 2, stress: 1}); }}] : bad ? [{l: 'Être là', s: 'Tu y passes la soirée', f: () => { send(c.k, 'soutien'); relUp(c.k, 10); return res(c, T('Vous n’avez rien réglé. Vous avez mangé, ri une fois, et lavé une casserole à deux. [Il/Elle] t’a raccompagné<<|e>> jusqu’au coin de la rue.', c), {moral: 5, stress: 2, rep: 2}); }}, {l: 'Lui faire la leçon', s: 'Quelqu’un doit le dire', f: () => { send(c.k, 'lecon'); relUp(c.k, -8); return res(c, T('Tu avais raison sur tout. Ça n’a aidé personne. Mamie a raccroché la première.', c), {rep: 2, stress: 3}); }}]
       : [{l: 'L’appeler tout de suite', s: 'Et crier très fort', f: () => { send(c.k, 'bravo'); relUp(c.k, 7); return res(c, T('Vous avez crié tous les deux. Un voisin a crié aussi, sans savoir pourquoi.', c), {moral: 8}); }}, {l: 'Le raconter à tout le monde', s: '« C’est ma famille »', f: () => { relUp(c.k, 2); return res(c, T('Tu as commencé par « je ne veux pas me vanter ». Tu voulais te vanter.', c), {buzz: 5, rep: 2}); }}, {l: 'Bouder un peu', s: 'Juste un soir', f: () => { relUp(c.k, -4); return res(c, 'Une soirée entière. Le lendemain, tu as travaillé deux fois plus.', {stress: 4, rep: 4}); }}];
-    return H.modal({t: bad ? 'Mauvaise nouvelle' : 'Des nouvelles de la famille', who: c, x: T(x, c), c: C});
+    return H.modal({t: n.q === 'deuil' ? 'Une assiette de plus' : n.q === 'reforme' ? 'Sur le quai' : n.q === 'opex' ? 'Une bougie à la fenêtre' : bad ? 'Mauvaise nouvelle' : 'Des nouvelles de la famille', who: c, x: T(x, c), c: C});
   }
   function inbox() {
     const a = jget(IK(ME)); if (!Array.isArray(a) || !a.length) return null; const m = a.shift(); jset(IK(ME), a); const c = m && KS.includes(m.from) && card(m.from), R = m && FTX8.recu[m.q]; if (!c || !R) return null; L().t = H.tm(); relUp(c.k, m.q === 'lecon' ? -3 : 5);
@@ -159,7 +164,7 @@ const FAM8 = (function () {
     if (ev) H.push(ev); publish();
   }
   // les petits effets de chaque mois, sans message
-  function quiet(e) { const m = {moral: 'happy', stress: 'stress', heat: ME === 'pla' ? 'fisc' : {ban: 'heat', ff: 'heat', cla: 'heat'}[ME] || 'louche', rep: {ban: 'rep', ff: 'rep', pla: 'cred'}[ME] || 'resp', buzz: {ban: 'rep', ff: 'rep', cla: 'pop'}[ME] || 'hype'}; for (const k in m) if (e[k] && typeof S[m[k]] === 'number') { const v = S[m[k]] + e[k]; S[m[k]] = ME === 'cla' && m[k] === 'resp' ? Math.max(0, v) : cl(v, 0, Math.max(100, S[m[k]])); } }
+  function quiet(e) { const m = ME === 'mil' ? {moral: 'moral', stress: 'fat', heat: 'louche', rep: 'note', buzz: 'coh', health: 'sante'} : {moral: 'happy', stress: 'stress', heat: ME === 'pla' ? 'fisc' : {ban: 'heat', ff: 'heat', cla: 'heat'}[ME] || 'louche', rep: {ban: 'rep', ff: 'rep', pla: 'cred'}[ME] || 'resp', buzz: {ban: 'rep', ff: 'rep', cla: 'pop'}[ME] || 'hype'}; for (const k in m) if (e[k] && typeof S[m[k]] === 'number') { const v = S[m[k]] + e[k]; S[m[k]] = ME === 'cla' && m[k] === 'resp' ? Math.max(0, v) : cl(v, 0, Math.max(100, S[m[k]])); } }
 
   // ---------- L'écran ----------
   function tel(k) {
@@ -178,7 +183,7 @@ const FAM8 = (function () {
     if (!ME || !HOSTS[ME] || window.MEGA) return; const st = document.createElement('style'); st.textContent = `.famim{border-radius:14px;flex:none;object-fit:cover;display:inline-block}.fami{display:inline-grid;place-items:center;background:var(--c);color:#fff;font-weight:700}.famr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid color-mix(in srgb,currentColor 15%,transparent)}.famt{flex:1;min-width:0;line-height:1.3}.famt b{display:block}.famt small{display:block;opacity:.78;font-size:14px}.famb{display:block;height:5px;border-radius:3px;background:color-mix(in srgb,currentColor 16%,transparent);margin:6px 0 4px;overflow:hidden}.famb u{display:block;height:100%;border-radius:3px;background:#e0486e}.famc{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 28%,transparent);background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}.famc:disabled{opacity:.5}.famn{flex:none;font-size:13px;opacity:.75;max-width:80px;text-align:right}.famp{margin:0 0 8px;opacity:.85;font-size:15px}.famr+.famp{margin-top:10px}.famh{display:flex;gap:12px;align-items:center;margin-bottom:10px}.famh b,.famh small{display:block}.famg{float:right;margin:0 0 6px 12px}.famfx{display:block;margin-top:8px;font-weight:600}.famfx:empty{display:none}`; document.head.appendChild(st);
     const s0 = window.save, AV = ME === 'noc' ? 'endWeek' : 'nextMonth', n0 = window[AV]; if (typeof s0 === 'function') window.save = function () { const r = s0.apply(this, arguments); try { publish(); } catch (e) { console.error('famille', e); } return r; };
     if (typeof n0 === 'function') window[AV] = function () { const a = on() ? H.tm() : null, r = n0.apply(this, arguments); try { if (on() && H.tm() !== a) { month(); s0(); } } catch (e) { console.error('famille', e); } return r; };
-    const f0 = window.face; if (typeof f0 === 'function') window.face = function (p, z, o) { if (p && p.famsvg) return p.famsvg; if (p && typeof p.id === 'string' && /^ln(ban|ff|cla|pla|mma|sap|mec|noc|agr|piz)$/.test(p.id)) { const c = card(p.id.slice(2)); if (c && c.svg && c.nm === (p.n || p.b)) return pic(c, z || 46); } return f0.apply(this, arguments); };
+    const f0 = window.face; if (typeof f0 === 'function') window.face = function (p, z, o) { if (p && p.famsvg) return p.famsvg; if (p && typeof p.id === 'string' && /^ln(ban|ff|cla|pla|mma|sap|mec|noc|agr|piz|imm|mil)$/.test(p.id)) { const c = card(p.id.slice(2)); if (c && c.svg && c.nm === (p.n || p.b)) return pic(c, z || 46); } return f0.apply(this, arguments); };
   }
   start();
   return {html, tel, card, family, month, publish, readSave, cleanCard, pic, img, lien, euro, KS, CK, IK, SLOTS, sib, meet, guest, lifeEv, newsEv, inbox, send, dev, _H: H};
