@@ -1,10 +1,10 @@
 'use strict';
-// ===================== LA FAMILLE : ce qui relie les huit Empire entre eux =====================
-// Le même fichier dans les huit jeux. Chaque jeu laisse une « carte » de sa partie en cours dans la mémoire du navigateur ;
-// les sept autres la lisent. Rien d'autre ne circule : ni argent, ni sauvegarde.
+// ===================== LA FAMILLE : ce qui relie les neuf Empire entre eux =====================
+// Le même fichier dans les neuf jeux. Chaque jeu laisse une « carte » de sa partie en cours dans la mémoire du navigateur ;
+// les huit autres la lisent. Rien d'autre ne circule : ni argent, ni sauvegarde.
 const FAM8 = (function () {
-  const KS = ['ban', 'ff', 'cla', 'pla', 'mma', 'sap', 'mec', 'noc'], ME = window.FAM8_K, CK = k => 'empire-fam-' + k, IK = k => 'empire-fam-recu-' + k;
-  const G1 = ['ban', 'ff', 'cla', 'mma'];   // frères et sœurs entre eux ; les quatre autres aussi ; entre les deux : cousins
+  const KS = ['ban', 'ff', 'cla', 'pla', 'mma', 'sap', 'mec', 'noc', 'agr', 'piz'], ME = window.FAM8_K, CK = k => 'empire-fam-' + k, IK = k => 'empire-fam-recu-' + k;
+  const G1 = ['ban', 'ff', 'cla', 'mma'];   // frères et sœurs entre eux ; les cinq autres aussi ; entre les deux : cousins
   const jget = q => { try { return JSON.parse(localStorage.getItem(q) || 'null'); } catch (e) { return null; } }, jset = (q, v) => { try { localStorage.setItem(q, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = a => a[Math.floor(Math.random() * a.length)], ch = p => Math.random() < p, es = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const txt = (s, n) => String(s == null ? '' : s).replace(/[<>"`]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 40), num = v => isFinite(+v) ? +v : 0;
@@ -15,7 +15,7 @@ const FAM8 = (function () {
 
   // ---------- Lire une sauvegarde sans carte (parties d'avant la mise à jour) ----------
   const SLOTS = {ban: ['empire-bancaire-v1', 'empire-bancaire-v1-s2', 'empire-bancaire-v1-s3', 'empire-bancaire-v1-s4', 'empire-bancaire-v1-s5']};
-  for (const [k, n] of [['ff', 'fastfood'], ['cla', 'bitume'], ['pla', 'platine'], ['mma', 'mma'], ['sap', 'sape'], ['mec', 'mecanique'], ['noc', 'nocturne']]) SLOTS[k] = [1, 2, 3].map(i => 'empire-' + n + '-slot-' + i);
+  for (const [k, n] of [['ff', 'fastfood'], ['cla', 'bitume'], ['pla', 'platine'], ['mma', 'mma'], ['sap', 'sape'], ['mec', 'mecanique'], ['noc', 'nocturne'], ['agr', 'agricole'], ['piz', 'pizza']]) SLOTS[k] = [1, 2, 3].map(i => 'empire-' + n + '-slot-' + i);
   function readSave(k, o) {
     if (!o || typeof o !== 'object' || !o.name || o.over || (k !== 'ban' && o.story) || o.defi) return null;
     const nm = txt(o.name + ' ' + (k === 'ban' ? (o.family && o.family.sur) || '' : o.sur || ''), 34), b = {k, nm, g: o.g || (o.sex ? o.sex === 'F' ? 'f' : 'h' : gOf(o.name)), age: num(o.age) || 26, at: num(o.savedAt), gid: txt(o.gid || nm, 40), st: '', star: [], news: [], svg: '', own: 0, w: num(o.cash), org: ''};
@@ -26,7 +26,7 @@ const FAM8 = (function () {
       else if (k === 'cla') S(o.net, o.net && o.net.name, num(o.sale) + num(o.off));
       else if (k === 'pla') S(!o.job, o.label);
       else if (k === 'mma') S(o.org || o.gym || o.ag, (o.org && o.org.n) || (o.gym && o.gymN) || (o.ag && o.ag.n));
-      else if (k === 'noc') S(o.clubs && o.clubs.length, o.nm); else S(o.shops && o.shops.length, o.nm);
+      else if (k === 'noc') S(o.clubs && o.clubs.length, o.nm); else if (k === 'agr') S(o.par && o.par.length, o.nm); else S(o.shops && o.shops.length, o.nm);
     } catch (e) {}
     return b;
   }
@@ -54,7 +54,7 @@ const FAM8 = (function () {
   }
   const strip = s => String(s).replace(/<[^>]+>/g, '');
 
-  // ---------- Les huit jeux : comment chacun reçoit la famille ----------
+  // ---------- Les neuf jeux : comment chacun reçoit la famille ----------
   const E1 = (o, m) => { const r = {}; for (const k in o) if (m[k] && o[k]) r[m[k]] = (r[m[k]] || 0) + o[k]; return r; };
   const okE = {moral: 'happy', stress: 'stress', health: 'health', cash: 'cash'};
   const newer = (extra, x) => Object.assign({
@@ -82,7 +82,9 @@ const FAM8 = (function () {
     mma: newer({rep: 'resp', buzz: 'hype', heat: 'louche'}, {own: () => !!(S.org || S.gym || S.ag), org: () => S.org ? S.org.n : S.gym ? S.gymN : S.ag && S.ag.n ? S.ag.n : '', stars: () => S.crew.slice().sort((a, b) => (b.rel || 0) - (a.rel || 0)), join: s => { if (coachJ && !coachJ()) return 0; const p = mkFighter({g: s.g, n: s.n, q: 40, age: cl(s.age, 18, 30)}); p.n = s.n; p.b = s.n; p.pot = 66; p.exp = S.t + 5; lkOf(p); S.pros.unshift(p); return 'T’attend dans tes repérés, déjà en short.'; }}),
     sap: newer({rep: 'resp', buzz: 'hype', heat: 'louche'}, {own: () => S.shops.length > 0, org: () => S.shops.length || S.brand ? S.brand ? S.brand.n : S.shops[0].nm || S.nm : '', stars: () => S.crew.slice().sort((a, b) => (b.rel || 0) - (a.rel || 0)), join: s => !S.indep ? 0 : crewG(s, 50) && 'T’attend dans tes repérés, onglet La bande.'}),
     mec: newer({rep: 'resp', buzz: 'hype', heat: 'louche'}, {own: () => S.shops.length > 0 || S.met === 'noir' || S.met === 'herit', org: () => S.shops.length ? S.shops[0].nm || S.nm : S.met === 'herit' ? S.nm : '', stars: () => S.crew.slice().sort((a, b) => (b.rel || 0) - (a.rel || 0)), join: s => S.met === 'app' ? 0 : crewG(s, 50) && 'T’attend dans tes repérés.'}),
-    noc: newer({rep: 'resp', buzz: 'hype', heat: 'louche'}, {tm: () => Math.floor(S.t / 4.345), own: () => S.clubs.length > 0, org: () => S.clubs.length ? S.nm : '', stars: () => S.crew.slice().sort((a, b) => (b.rel || 0) - (a.rel || 0)), join: s => crewG(s, 48, {main: 'org'}) && 'T’attend dans les repérés, onglet La bande.'})
+    noc: newer({rep: 'resp', buzz: 'hype', heat: 'louche'}, {tm: () => Math.floor(S.t / 4.345), own: () => S.clubs.length > 0, org: () => S.clubs.length ? S.nm : '', stars: () => S.crew.slice().sort((a, b) => (b.rel || 0) - (a.rel || 0)), join: s => crewG(s, 48, {main: 'org'}) && 'T’attend dans les repérés, onglet La bande.'}),
+    agr: newer({rep: 'resp', buzz: 'vil', heat: 'louche'}, {own: () => S.par.length > 0, org: () => S.par.length ? S.nm : '', stars: () => S.crew.slice().sort((a, b) => (b.rel || 0) - (a.rel || 0)), join: s => crewG(s, 50) && 'T’attend dans tes repérés, bottes aux pieds.'}),
+    piz: newer({rep: 'resp', buzz: 'hype', heat: 'louche'}, {own: () => S.shops.length > 0, org: () => S.shops.length ? S.nm : '', stars: () => S.crew.slice().sort((a, b) => (b.rel || 0) - (a.rel || 0)), join: s => !S.shops.length ? 0 : crewG(s, 48) && 'T’attend dans La bande, tablier plié sur le bras.'})
   };
   const H = Object.assign({busy: () => Q.length, tm: () => S.t, sur: () => S.sur || '', skey: () => SKEY(SLOT), ach: () => [Object.keys(S.ach || {}).length, ACH.length]}, HOSTS[ME] || {});
   const conv = r => !r ? null : typeof r === 'string' ? r : r.t ? H.modal(r) : r;
@@ -173,7 +175,7 @@ const FAM8 = (function () {
     if (!ME || !HOSTS[ME] || window.MEGA) return; const st = document.createElement('style'); st.textContent = `.famim{border-radius:14px;flex:none;object-fit:cover;display:inline-block}.fami{display:inline-grid;place-items:center;background:var(--c);color:#fff;font-weight:700}.famr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid color-mix(in srgb,currentColor 15%,transparent)}.famt{flex:1;min-width:0;line-height:1.3}.famt b{display:block}.famt small{display:block;opacity:.78;font-size:14px}.famb{display:block;height:5px;border-radius:3px;background:color-mix(in srgb,currentColor 16%,transparent);margin:6px 0 4px;overflow:hidden}.famb u{display:block;height:100%;border-radius:3px;background:#e0486e}.famc{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 28%,transparent);background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}.famc:disabled{opacity:.5}.famn{flex:none;font-size:13px;opacity:.75;max-width:80px;text-align:right}.famp{margin:0 0 8px;opacity:.85;font-size:15px}.famr+.famp{margin-top:10px}.famh{display:flex;gap:12px;align-items:center;margin-bottom:10px}.famh b,.famh small{display:block}.famg{float:right;margin:0 0 6px 12px}.famfx{display:block;margin-top:8px;font-weight:600}.famfx:empty{display:none}`; document.head.appendChild(st);
     const s0 = window.save, AV = ME === 'noc' ? 'endWeek' : 'nextMonth', n0 = window[AV]; if (typeof s0 === 'function') window.save = function () { const r = s0.apply(this, arguments); try { publish(); } catch (e) { console.error('famille', e); } return r; };
     if (typeof n0 === 'function') window[AV] = function () { const a = on() ? H.tm() : null, r = n0.apply(this, arguments); try { if (on() && H.tm() !== a) { month(); s0(); } } catch (e) { console.error('famille', e); } return r; };
-    const f0 = window.face; if (typeof f0 === 'function') window.face = function (p, z, o) { if (p && p.famsvg) return p.famsvg; if (p && typeof p.id === 'string' && /^ln(ban|ff|cla|pla|mma|sap|mec|noc)$/.test(p.id)) { const c = card(p.id.slice(2)); if (c && c.svg && c.nm === (p.n || p.b)) return pic(c, z || 46); } return f0.apply(this, arguments); };
+    const f0 = window.face; if (typeof f0 === 'function') window.face = function (p, z, o) { if (p && p.famsvg) return p.famsvg; if (p && typeof p.id === 'string' && /^ln(ban|ff|cla|pla|mma|sap|mec|noc|agr|piz)$/.test(p.id)) { const c = card(p.id.slice(2)); if (c && c.svg && c.nm === (p.n || p.b)) return pic(c, z || 46); } return f0.apply(this, arguments); };
   }
   start();
   return {html, tel, card, family, month, publish, readSave, cleanCard, pic, img, lien, euro, KS, CK, IK, SLOTS, sib, meet, guest, lifeEv, newsEv, inbox, send, dev, _H: H};
