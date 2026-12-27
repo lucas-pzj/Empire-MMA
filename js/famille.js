@@ -3,7 +3,7 @@
 // Le même fichier dans les neuf jeux. Chaque jeu laisse une « carte » de sa partie en cours dans la mémoire du navigateur ;
 // les huit autres la lisent. Rien d'autre ne circule : ni argent, ni sauvegarde.
 const FAM8 = (function () {
-  const KS = ['ban', 'ff', 'cla', 'pla', 'mma', 'sap', 'mec', 'noc', 'agr', 'piz'], ME = window.FAM8_K, CK = k => 'empire-fam-' + k, IK = k => 'empire-fam-recu-' + k;
+  const KS = ['ban', 'ff', 'cla', 'pla', 'mma', 'sap', 'mec', 'noc', 'agr', 'piz', 'imm'], ME = window.FAM8_K, CK = k => 'empire-fam-' + k, IK = k => 'empire-fam-recu-' + k;
   const G1 = ['ban', 'ff', 'cla', 'mma'];   // frères et sœurs entre eux ; les cinq autres aussi ; entre les deux : cousins
   const jget = q => { try { return JSON.parse(localStorage.getItem(q) || 'null'); } catch (e) { return null; } }, jset = (q, v) => { try { localStorage.setItem(q, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = a => a[Math.floor(Math.random() * a.length)], ch = p => Math.random() < p, es = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -15,7 +15,7 @@ const FAM8 = (function () {
 
   // ---------- Lire une sauvegarde sans carte (parties d'avant la mise à jour) ----------
   const SLOTS = {ban: ['empire-bancaire-v1', 'empire-bancaire-v1-s2', 'empire-bancaire-v1-s3', 'empire-bancaire-v1-s4', 'empire-bancaire-v1-s5']};
-  for (const [k, n] of [['ff', 'fastfood'], ['cla', 'bitume'], ['pla', 'platine'], ['mma', 'mma'], ['sap', 'sape'], ['mec', 'mecanique'], ['noc', 'nocturne'], ['agr', 'agricole'], ['piz', 'pizza']]) SLOTS[k] = [1, 2, 3].map(i => 'empire-' + n + '-slot-' + i);
+  for (const [k, n] of [['ff', 'fastfood'], ['cla', 'bitume'], ['pla', 'platine'], ['mma', 'mma'], ['sap', 'sape'], ['mec', 'mecanique'], ['noc', 'nocturne'], ['imm', 'immo'], ['agr', 'agricole'], ['piz', 'pizza']]) SLOTS[k] = [1, 2, 3].map(i => 'empire-' + n + '-slot-' + i);
   function readSave(k, o) {
     if (!o || typeof o !== 'object' || !o.name || o.over || (k !== 'ban' && o.story) || o.defi) return null;
     const nm = txt(o.name + ' ' + (k === 'ban' ? (o.family && o.family.sur) || '' : o.sur || ''), 34), b = {k, nm, g: o.g || (o.sex ? o.sex === 'F' ? 'f' : 'h' : gOf(o.name)), age: num(o.age) || 26, at: num(o.savedAt), gid: txt(o.gid || nm, 40), st: '', star: [], news: [], svg: '', own: 0, w: num(o.cash), org: ''};
@@ -26,7 +26,7 @@ const FAM8 = (function () {
       else if (k === 'cla') S(o.net, o.net && o.net.name, num(o.sale) + num(o.off));
       else if (k === 'pla') S(!o.job, o.label);
       else if (k === 'mma') S(o.org || o.gym || o.ag, (o.org && o.org.n) || (o.gym && o.gymN) || (o.ag && o.ag.n));
-      else if (k === 'noc') S(o.clubs && o.clubs.length, o.nm); else if (k === 'agr') S(o.par && o.par.length, o.nm); else S(o.shops && o.shops.length, o.nm);
+      else if (k === 'imm') S(o.biens && o.biens.length, o.ag && o.ag.nm); else if (k === 'noc') S(o.clubs && o.clubs.length, o.nm); else if (k === 'agr') S(o.par && o.par.length, o.nm); else S(o.shops && o.shops.length, o.nm);
     } catch (e) {}
     return b;
   }
@@ -69,6 +69,9 @@ const FAM8 = (function () {
   }, x || {});
   const crewG = (s, q, o) => { const p = mkCrew(Object.assign({g: s.g, age: s.age, q}, o || {})); p.b = s.n; p.n = s.n; p.exp = S.t + (ME === 'noc' ? 20 : 5); S.pros.unshift(p); return 1; };
   const HOSTS = {
+    imm: {fx: o => strip(fx(E1(o, {moral: 'happy', stress: 'stress', health: 'health', cash: 'cashf', rep: 'resp', buzz: 'hype', heat: 'louche'}))), nw: () => netWorth(), face: () => TETES[S.look].svg, pface: p => p.svg || GENS[p.f].svg, st: () => summary(S).st, cash: a => earn(a), heat: () => S.louche, kids: () => S.kids.length, mar: () => S.love && S.love.ma ? 1 : 0, jail: () => S.jail > 0 ? 1 : 0, own: () => S.biens.length > 0, org: () => S.ag ? S.ag.nm : S.biens.length ? 'Immo ' + S.sur : '',
+      modal: m => ({t: m.t, im: m.who ? pic(m.who, 54) : '', x: (m.who ? `<p class="mu">${es(m.who.nm)}, ${es(lien(m.who))}</p>` : '') + `<p>${m.x}</p>`, c: m.c ? m.c.map(c => [c.l, c.s || '', () => c.f ? conv(c.f()) : null]) : null}), push: m => { Q.push(m); }, open: m => { Q.push(m); setTimeout(montre, 0); }, g: () => S.g || 'h', nat: () => 0,
+      stars: () => S.crew.slice().sort((a, b) => b.loy - a.loy), join: s => { const c = mkC({b: 14}); Object.assign(c, {n: s.n, g: s.g, f: visage(s.g, Math.max(18, s.age - 8), s.age + 8)}); S.pros.unshift(c); return 'T’attend dans les recommandés, onglet Affaires.'; }},
     ban: {fx: o => { const m = E1(o, Object.assign({}, okE, {rep: 'rep', buzz: 'rep', heat: 'heat'})); mod(m); const N = {happy: 'humeur', stress: 'stress', health: 'santé', rep: 'réputation', heat: 'soupçons', cash: ''}; const L = Object.entries(m).filter(([, v]) => Math.abs(v) >= 1).map(([k, v]) => k === 'cash' ? (v > 0 ? '+' : '−') + fmt(Math.abs(v)) : N[k] + ' ' + (v > 0 ? '+' : '−') + Math.abs(Math.round(v))); return L.length ? ' (' + L.join(', ') + ')' : ''; },
       nw: () => netWorth(), face: () => window.faceMe(48), pface: p => window.faceP(p, 48), st: () => S.bank ? 'PDG de ' + S.bank.name : S.job && JOBS[S.job] ? JOBS[S.job].t : 'Sans emploi', cash: a => { S.cash += a; }, heat: () => S.heat || 0, kids: () => S.kids.length, mar: () => S.married ? 1 : 0, jail: () => S.prison > 0 ? 1 : 0, own: () => !!S.bank, org: () => S.bank ? S.bank.name : '',
       modal: m => ({title: (m.who ? '' : '👪 ') + es(m.t), face: m.who ? pic(m.who, 44) : '', text: (m.who ? `<p class="muted">${es(m.who.nm)}, ${es(lien(m.who))}</p>` : '') + `<p>${m.x}</p>`, choices: (m.c || [{l: 'Continuer'}]).map(c => ({l: c.l, sub: c.s, f: c.f ? () => conv(c.f()) : null}))}),
