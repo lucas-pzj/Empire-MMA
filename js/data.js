@@ -1,6 +1,6 @@
 'use strict';
 // ===================== LES DONNÉES DU MONDE =====================
-const VERSION = 1, NSLOT = 3, START_YEAR = 2027;
+const VERSION = 1, NSLOT = 3, START_YEAR = window.MEGA ? MEGA.y0 : 2027;
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
 // ---------- Villes : taille du public local et niveau des loyers ----------
